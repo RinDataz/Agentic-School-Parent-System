@@ -1,0 +1,517 @@
+{
+  "project": "Madrasati Redesign (independent concept, not affiliated with the Ministry of Education)",
+  "scope": {
+    "in": [
+      "Parent mobile app",
+      "Teacher console",
+      "Murshida (student counselor) console",
+      "Mudir (principal) console",
+      "Government (public) schools"
+    ],
+    "out": [
+      "Student app (stretch goal)",
+      "Private schools",
+      "Real integration with Noor, Madrasati or Nafath (simulated with mock services)"
+    ]
+  },
+  "roles": {
+    "PAR": "Parent / guardian (wali al-amr)",
+    "CG": "Delegated caregiver (e.g. older sibling)",
+    "TCH": "Teacher",
+    "MUR": "Murshida / murshid (student counselor)",
+    "MUD": "Mudir (principal)"
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "epic": "E1 Access & family",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-01",
+        "EXT-03"
+      ],
+      "statement": "The system shall let a parent sign in once (simulated national single sign-on) and see all of their children enrolled in government schools under one account.",
+      "acceptance": "After sign-in, a parent with 3 children sees 3 child cards without any further login."
+    },
+    {
+      "id": "REQ-002",
+      "epic": "E1 Access & family",
+      "roles": [
+        "PAR",
+        "CG"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-06"
+      ],
+      "statement": "The system shall let a parent delegate a named caregiver, for a chosen child, a chosen permission (pickup, view) and a time window.",
+      "acceptance": "A caregiver with pickup permission for today can book a pickup. The same caregiver is refused tomorrow."
+    },
+    {
+      "id": "REQ-003",
+      "epic": "E1 Access & family",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Should",
+      "source": [
+        "F-06"
+      ],
+      "statement": "The system shall let a parent revoke a delegation at any time, and shall log who granted and revoked it.",
+      "acceptance": "A revoked caregiver loses access immediately, and the audit log shows the grant and the revocation."
+    },
+    {
+      "id": "REQ-004",
+      "epic": "E2 Child overview",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-01",
+        "F-08"
+      ],
+      "statement": "The system shall show, for each child on one screen, today's attendance, unexcused absences this term, the latest grades, and assignments due this week.",
+      "acceptance": "The child summary shows all four sections from mock data, with no navigation to another app."
+    },
+    {
+      "id": "REQ-005",
+      "epic": "E2 Child overview",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Should",
+      "source": [
+        "F-01"
+      ],
+      "statement": "The system shall show a child's grades per subject, with the teacher's comment when one exists.",
+      "acceptance": "The grades view lists every subject and shows a teacher comment where the data has one."
+    },
+    {
+      "id": "REQ-006",
+      "epic": "E2 Child overview",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-02"
+      ],
+      "statement": "The system shall list each absence with its date, its periods, and its excuse status (unexcused, excuse submitted, excused, rejected).",
+      "acceptance": "The absence list shows a status badge for each absence."
+    },
+    {
+      "id": "REQ-007",
+      "epic": "E2 Child overview",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Should",
+      "source": [
+        "F-01"
+      ],
+      "statement": "The system shall show the child's weekly timetable and the school calendar (exams, holidays, events).",
+      "acceptance": "The timetable shows 5 days, and the calendar shows upcoming exam dates."
+    },
+    {
+      "id": "REQ-008",
+      "epic": "E3 Absences & excuses",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-02"
+      ],
+      "statement": "The system shall let a parent submit an excuse for an absence, with a reason category, a note and an optional attachment (e.g. a medical report).",
+      "acceptance": "After submission, the absence status changes to 'Excuse submitted' and the school sees the excuse in its queue."
+    },
+    {
+      "id": "REQ-009",
+      "epic": "E3 Absences & excuses",
+      "roles": [
+        "MUD"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-02"
+      ],
+      "statement": "The system shall let the mudir (or a delegated administrator) accept or reject an excuse with a reason, and shall notify the parent.",
+      "acceptance": "Accepting sets the status to 'Excused'. Rejecting needs a reason and notifies the parent."
+    },
+    {
+      "id": "REQ-010",
+      "epic": "E3 Absences & excuses",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Should",
+      "source": [
+        "F-05"
+      ],
+      "statement": "The system shall let a parent notify the school in advance of a planned absence.",
+      "acceptance": "A future-dated absence notice appears on the teacher's roster for that day."
+    },
+    {
+      "id": "REQ-011",
+      "epic": "E4 Pickups & visits",
+      "roles": [
+        "PAR",
+        "CG"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-02",
+        "F-06"
+      ],
+      "statement": "The system shall let a parent, or an authorized caregiver, request an early pickup for a child, with the date, time and reason.",
+      "acceptance": "The request appears in the school's 'Today's pickups' list with the requester's name."
+    },
+    {
+      "id": "REQ-012",
+      "epic": "E4 Pickups & visits",
+      "roles": [
+        "PAR",
+        "CG",
+        "MUD"
+      ],
+      "priority": "Should",
+      "source": [
+        "F-02"
+      ],
+      "statement": "The system shall issue an approved pickup pass (a code with a QR) that the school gate can verify.",
+      "acceptance": "An approved pickup shows a pass with a unique code. Verifying the code in the school console marks the pickup 'Completed'."
+    },
+    {
+      "id": "REQ-013",
+      "epic": "E4 Pickups & visits",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Should",
+      "source": [
+        "F-02",
+        "F-05"
+      ],
+      "statement": "The system shall let a parent book a visit or meeting slot from the times the school publishes.",
+      "acceptance": "A parent books an available slot, and the slot is no longer offered to others."
+    },
+    {
+      "id": "REQ-014",
+      "epic": "E5 Formal messaging & meetings",
+      "roles": [
+        "TCH",
+        "MUR",
+        "MUD",
+        "PAR"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-03"
+      ],
+      "statement": "The system shall provide formal messages between school staff and a child's parent, threaded per child and per topic.",
+      "acceptance": "A teacher sends a message about a child, and the parent sees it in that child's thread."
+    },
+    {
+      "id": "REQ-015",
+      "epic": "E5 Formal messaging & meetings",
+      "roles": [
+        "TCH",
+        "MUR",
+        "MUD"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-03"
+      ],
+      "statement": "The system shall show staff when a parent has received and read a message, with timestamps.",
+      "acceptance": "Message status moves from Sent to Delivered to Read, each with a time."
+    },
+    {
+      "id": "REQ-016",
+      "epic": "E5 Formal messaging & meetings",
+      "roles": [
+        "TCH",
+        "MUR",
+        "MUD",
+        "PAR"
+      ],
+      "priority": "Should",
+      "source": [
+        "F-03"
+      ],
+      "statement": "The system shall let staff send a meeting request with proposed times, and let the parent accept one, propose another or decline with a reason.",
+      "acceptance": "Accepting a proposed time creates a confirmed meeting on both sides."
+    },
+    {
+      "id": "REQ-017",
+      "epic": "E5 Formal messaging & meetings",
+      "roles": [
+        "MUD"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-03"
+      ],
+      "statement": "The system shall keep a tamper-evident audit log of every school-to-parent contact attempt and response.",
+      "acceptance": "The audit log lists each message and meeting request with sender, time, read time and outcome. It can't be edited."
+    },
+    {
+      "id": "REQ-018",
+      "epic": "E5 Formal messaging & meetings",
+      "roles": [
+        "TCH",
+        "MUR"
+      ],
+      "priority": "Should",
+      "source": [
+        "F-03"
+      ],
+      "statement": "The system shall escalate an urgent message that hasn't been read within a set time (default 4 hours) to the second guardian, and flag it to the sender.",
+      "acceptance": "An urgent message unread after the threshold shows 'Escalated', and the second guardian receives it."
+    },
+    {
+      "id": "REQ-019",
+      "epic": "E6 Forms & surveys",
+      "roles": [
+        "TCH",
+        "MUR",
+        "MUD"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-04"
+      ],
+      "statement": "The system shall let staff create a form or survey (short text, choice, yes/no, date, file upload) with a deadline, and target a class, a grade or the whole school.",
+      "acceptance": "A form published to one class appears for every parent in that class."
+    },
+    {
+      "id": "REQ-020",
+      "epic": "E6 Forms & surveys",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-04"
+      ],
+      "statement": "The system shall let a parent complete and submit a form in the app before its deadline.",
+      "acceptance": "A submitted form shows 'Submitted' to the parent and counts toward completion for the school."
+    },
+    {
+      "id": "REQ-021",
+      "epic": "E6 Forms & surveys",
+      "roles": [
+        "TCH",
+        "MUR",
+        "MUD"
+      ],
+      "priority": "Should",
+      "source": [
+        "F-04"
+      ],
+      "statement": "The system shall show staff a live completion rate per form and the list of parents who haven't responded, with one-tap reminders.",
+      "acceptance": "Completion shows X of Y. Sending a reminder notifies only the non-responders."
+    },
+    {
+      "id": "REQ-022",
+      "epic": "E7 Special circumstances",
+      "roles": [
+        "PAR",
+        "MUR"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-04"
+      ],
+      "statement": "The system shall provide a confidential circumstances declaration (e.g. orphan, parent deployed at the border, low income) with supporting documents.",
+      "acceptance": "A parent submits a declaration, and it appears only in the murshida's console."
+    },
+    {
+      "id": "REQ-023",
+      "epic": "E7 Special circumstances",
+      "roles": [
+        "MUR",
+        "MUD",
+        "TCH"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-04",
+        "Q-02"
+      ],
+      "statement": "The system shall restrict circumstance details to the murshida, and show the mudir only aggregate counts. Teachers see only a 'needs care' flag, never the reason.",
+      "acceptance": "Tested per role: the murshida sees details, the mudir sees counts only, and the teacher sees only the flag."
+    },
+    {
+      "id": "REQ-024",
+      "epic": "E7 Special circumstances",
+      "roles": [
+        "MUR"
+      ],
+      "priority": "Should",
+      "source": [
+        "F-04"
+      ],
+      "statement": "The system shall let the murshida verify a declaration and record the support provided.",
+      "acceptance": "A verified declaration shows its status and support entries with dates."
+    },
+    {
+      "id": "REQ-025",
+      "epic": "E8 Behaviour & counseling",
+      "roles": [
+        "TCH",
+        "MUR"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-03"
+      ],
+      "statement": "The system shall let a teacher raise a behaviour or academic concern about a student, which creates a case in the murshida's console.",
+      "acceptance": "A concern raised by a teacher appears as an open case for the murshida, with the teacher's note."
+    },
+    {
+      "id": "REQ-026",
+      "epic": "E8 Behaviour & counseling",
+      "roles": [
+        "MUR",
+        "PAR"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-03",
+        "F-08"
+      ],
+      "statement": "The system shall let the murshida manage a case (open, in progress, monitoring, closed), and share progress updates with the parent.",
+      "acceptance": "Each status change is time-stamped, and a shared update appears in the parent's child thread."
+    },
+    {
+      "id": "REQ-027",
+      "epic": "E9 Teacher console",
+      "roles": [
+        "TCH"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-01"
+      ],
+      "statement": "The system shall give a teacher their classes and rosters, and let them record attendance per period.",
+      "acceptance": "Marking a student absent for period 1 makes the absence visible to the parent."
+    },
+    {
+      "id": "REQ-028",
+      "epic": "E9 Teacher console",
+      "roles": [
+        "TCH"
+      ],
+      "priority": "Should",
+      "source": [
+        "F-01"
+      ],
+      "statement": "The system shall let a teacher publish assignments and record grades with an optional comment.",
+      "acceptance": "A published grade with a comment appears in the parent's grades view."
+    },
+    {
+      "id": "REQ-029",
+      "epic": "E10 Mudir console",
+      "roles": [
+        "MUD"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-03",
+        "F-04"
+      ],
+      "statement": "The system shall give the mudir a school dashboard: today's attendance rate, pending excuses, today's pickups, open counseling cases, form completion, and parent response time.",
+      "acceptance": "The dashboard shows all six indicators from mock data, each linked to its list."
+    },
+    {
+      "id": "REQ-030",
+      "epic": "E10 Mudir console",
+      "roles": [
+        "MUD"
+      ],
+      "priority": "Should",
+      "source": [
+        "F-01"
+      ],
+      "statement": "The system shall let the mudir publish announcements to the whole school, a grade or a class, and see their read rate.",
+      "acceptance": "An announcement reaches the targeted parents and shows a read rate."
+    },
+    {
+      "id": "REQ-031",
+      "epic": "E10 Mudir console",
+      "roles": [
+        "MUD"
+      ],
+      "priority": "Should",
+      "source": [
+        "F-03"
+      ],
+      "statement": "The system shall let the mudir manage staff roles and publish visit and meeting slots.",
+      "acceptance": "Published slots become bookable in the parent app."
+    },
+    {
+      "id": "REQ-032",
+      "epic": "NFR Language & accessibility",
+      "roles": [
+        "PAR",
+        "TCH",
+        "MUR",
+        "MUD"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-07"
+      ],
+      "statement": "The system shall be Arabic-first and right-to-left, with an English option, and meet WCAG 2.2 AA (labels, contrast, focus, screen-reader alerts).",
+      "acceptance": "Every screen renders correctly in RTL Arabic and LTR English. An automated accessibility scan reports no serious violations."
+    },
+    {
+      "id": "REQ-033",
+      "epic": "NFR Language & accessibility",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Should",
+      "source": [
+        "F-07"
+      ],
+      "statement": "The system shall offer an 'easy mode' with larger text and simplified navigation for older parents.",
+      "acceptance": "Turning on easy mode raises the base text size to at least 20px and keeps every task reachable."
+    },
+    {
+      "id": "REQ-034",
+      "epic": "NFR Privacy & security",
+      "roles": [
+        "PAR",
+        "TCH",
+        "MUR",
+        "MUD"
+      ],
+      "priority": "Must",
+      "source": [
+        "Q-02",
+        "F-04"
+      ],
+      "statement": "The system shall enforce role-based access, so that staff see only students in their school and teachers only their classes, following PDPL principles.",
+      "acceptance": "Tested: a teacher can't open a student outside their classes, and a parent can't open another family's child."
+    },
+    {
+      "id": "REQ-035",
+      "epic": "NFR Performance",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Must",
+      "source": [
+        "F-01"
+      ],
+      "statement": "The system shall let a parent reach a child's full status within 30 seconds and 2 taps of opening the app.",
+      "acceptance": "Measured in an automated test and the usability test: 2 taps or fewer from home."
+    }
+  ]
+}
