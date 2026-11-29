@@ -33,7 +33,8 @@ Gate decisions are recorded in the [gate log](docs/gates.md).
 ```
 docs/        stage outputs (discovery → testing) and the gate log
 pipeline/    stage definitions
-.claude/     agent definitions for each stage
+agents/      agent definitions for each stage
+skills/      reusable skills the agents load
 scripts/     automation (document rendering, traceability)
 app/         the prototype (from stage 5)
 tests/       automated tests (from stage 6)
