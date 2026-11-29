@@ -105,6 +105,8 @@ for page in expand_pages():
         print(f"[dry-run] {page['title']}  ←  {page['source']}  ({len(storage)} chars, parent: {page.get('parent') or 'space home'})")
         ids[page['title']] = 'dry'
         continue
+    if page.get('home'):
+        page['_ancestors'] = []
     if page.get('parent') and not parent:
         found = find(page['parent'])
         parent = found['id'] if found else home
@@ -118,7 +120,7 @@ for page in expand_pages():
             ids[page['title']] = pid
             continue
         api('PUT', f'/content/{pid}', {'id': pid, 'type': 'page', 'title': page['title'], 'space': {'key': SPACE},
-                                        'ancestors': [{'id': parent}], 'body': body,
+                                        'ancestors': page.get('_ancestors', [{'id': parent}]), 'body': body,
                                         'version': {'number': existing['version']['number'] + 1, 'message': 'Synced from repository'}})
         updated += 1
     else:

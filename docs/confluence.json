@@ -2,6 +2,11 @@
   "space": "MADR",
   "pages": [
     {
+      "title": "Madrasati Redesign Home",
+      "source": "README.md",
+      "home": true
+    },
+    {
       "title": "Project Gate Log",
       "source": "docs/gates.md"
     },
