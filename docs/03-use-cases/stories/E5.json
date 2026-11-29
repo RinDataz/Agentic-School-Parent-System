@@ -4,9 +4,9 @@
   "module": "MSG",
   "metadata": {
     "targetRelease": "Pilot",
-    "documentStatus": "DRAFT · Gate 3 review",
+    "documentStatus": "Reviewed · decisions DEC-26–DEC-91 applied",
     "productOwner": "Rinad Almjishai",
-    "productReviewer": "—",
+    "productReviewer": "Review Board",
     "productDesigner": "—"
   },
   "purpose": "This spec defines the formal, recorded channel between school staff and a child's guardians: threads per child and topic with per-guardian receipts, office-hours queuing, meeting requests, the escalation of unread urgent messages, and the parent's notification tiers and quiet hours. It is written for the design, build and test teams of the parent app and the teacher, murshida, wakeela and mudira consoles.",
@@ -32,7 +32,7 @@
         "UC-07"
       ],
       "userStory": "As a staff member, I can send a formal message about a child to the child's guardians and see when each one received and read it, and as a guardian I can reply in the same thread and know when to expect an answer, so that concerns reach the household the same day and both sides can prove it.",
-      "description": "Every message belongs to exactly one child and one topic thread (e.g. Lama › \"Mathematics – recent quizzes\"). Staff can message only guardians of children they may see: a teacher only her classes (REQ-034). Under D-01 option A, threads are shared: addressees are all linked guardians of the child without a 'no contact' flag, and teachers, the wakeela and the mudira can't narrow the list. Only the murshida may address a counseling message to one guardian; the other guardian then doesn't see that message. Staff choose priority Normal (notified as Action) or Urgent (MSG-ESC-01). Parents can reply in a thread but can't mark a message urgent (D-11); the composer shows the school's phone number for emergencies.\n\nStaff see Sent, Delivered and Read with a time per addressee, per message only; dashboards show aggregates and medians, never a per-parent rate. A non-urgent parent message sent outside the recipient's office hours (Sun–Thu 07:00–14:00, D-03) is stored at once but notifies the staff member at the start of the next office period, and the thread shows an automatic note with the expected reply time: the end of office hours on the next school day. Every message is written to the audit log. Caregivers never see messages (D-20).",
+      "description": "Every message belongs to exactly one child and one topic thread (e.g. Lama › \"Mathematics – recent quizzes\"). Staff can message only guardians of children they may see: a teacher only her classes (REQ-034). Under D-01 option A, threads are shared: addressees are all linked guardians of the child without a 'no contact' flag, and teachers, the wakeela and the mudira can't narrow the list. Only the murshida may address a counseling message to one guardian; the other guardian then doesn't see that message. Staff choose priority Normal (notified as Action) or Urgent (MSG-ESC-01). Parents reply in a thread or start a new one with \"Message the school\", choosing student affairs (the wakeela), the murshida or one of the child's current teachers, with a topic (DEC-31). A thread a guardian starts with the murshida is visible to that guardian only, keeping counseling discretion; any other parent-started thread is shared with every unrestricted guardian. Parents can't mark a message urgent (D-11); the composer shows the school's phone number for emergencies. Messages are text only, up to 2,000 characters, for staff and parents alike (DEC-32, DEC-33). The sender role shown for the counselor uses the configurable title of DEC-61.\n\nStaff see Sent, Delivered and Read with a time per addressee, per message only; dashboards show aggregates and medians, never a per-parent rate. A non-urgent parent message sent outside the recipient's office hours (Sun–Thu 07:00–14:00, D-03) is stored at once but notifies the staff member at the start of the next office period, and the thread shows an automatic note with the expected reply time: the end of office hours on the next school day. Every message is written to the audit log. Caregivers never see messages (D-20).",
       "roles": [
         "Teacher",
         "Murshida",
@@ -71,15 +71,15 @@
         },
         {
           "id": "AC-H3",
-          "text": "A message Noura sends at 21:00 on Tue 8 Dec does not notify Ms. Hessa at 21:00, notifies her at 07:00 Wed, and Noura sees \"Ms. Hessa's office hours are Sun–Thu 07:00–14:00. Expected reply by Wed 9 Dec, 14:00.\" (REQ-046)"
+          "text": "A message Noura sends at 21:00 on Tue 8 Dec does not notify Ms. Hessa at 21:00, notifies her at 07:00 Wed, and Noura sees \"Ms. Hessa's office hours are Sun–Thu 07:00–14:00. Expected reply by Wed 9 Dec, 14:00.\"; one sent on Thursday at 15:30 shows \"Expected reply by Sun 13 Dec, 14:00\" and notifies her at 07:00 Sunday. (REQ-046)"
         },
         {
           "id": "AC-H4",
-          "text": "A message Noura sends on Thursday at 15:30 shows \"Expected reply by Sun 13 Dec, 14:00\" and notifies Ms. Hessa at 07:00 Sunday. (REQ-046)"
+          "text": "Ms. Maha (murshida) can address a counseling message to Noura only; Khalid doesn't see that message in any thread."
         },
         {
           "id": "AC-H5",
-          "text": "Ms. Maha (murshida) can address a counseling message to Noura only; Khalid doesn't see that message in any thread."
+          "text": "Noura taps \"Message the school\", chooses \"Ms. Hessa · Mathematics\", enters a topic and sends; a new shared thread appears for Noura and Khalid and Ms. Hessa is notified within her office hours; a thread Noura starts with Ms. Maha is visible to Noura only; the composer has no attachment control. (REQ-014)"
         },
         {
           "id": "AC-U1",
@@ -125,7 +125,7 @@
         },
         {
           "field": "Message text",
-          "type": "Text, 1–2,000 characters",
+          "type": "Text, 1–2,000 characters (staff and parents); no attachments in the pilot",
           "mandatory": "Yes"
         },
         {
@@ -162,17 +162,19 @@
           "field": "Send state",
           "type": "Enum: Waiting for connection, Sent",
           "mandatory": "Read-only"
+        },
+        {
+          "field": "New thread recipient (parent)",
+          "type": "Enum: Student affairs (wakeela) | Murshida | One of the child's current teachers",
+          "mandatory": "Conditional (when a guardian starts a thread)"
         }
       ],
       "openQuestions": [
-        "Q1: Can a parent start a new thread, and to whom does \"Message the school\" go (class teacher, wakeela)? The spec assumes parents reply in existing threads and that \"Message the school\" opens a thread with the wakeela.",
-        "Q2: Are attachments allowed in messages in the pilot? Not specified in UC-07; the spec assumes text only.",
-        "Q3: What is the official counselor title shown as the sender role? (V-02)",
-        "Q4: Is 2,000 characters the right message limit?"
+        "Q3: Resolved as assumption → DEC-61 (verify V-02): the counselor title is one configurable label, default \"المرشدة الطلابية\" / \"Student counselor\"."
       ],
       "dataGaps": [
-        "DG-1: Push notification service contract (mocked) and the delivery acknowledgement used for \"Delivered\".",
-        "DG-2: Per-staff office hours source (school default vs. personal) and the school calendar of holidays used for expected reply times."
+        "DG-1: Push notification service contract and delivery acknowledgement. Working assumption: the mocked push service returns a device acknowledgement per message, used as \"Delivered\"; payloads carry no message text (DEC-35).",
+        "DG-2: Per-staff office hours and the holiday calendar. Working assumption: the school default (D-03) applies to all staff in the pilot; holidays come from the school calendar (OVR-CAL-01 DG-1)."
       ]
     },
     {
@@ -186,7 +188,7 @@
         "UC-07"
       ],
       "userStory": "As a staff member, I can propose meeting times in a child's thread, and as a guardian I can accept one, propose another or decline with a reason, so that we agree a meeting without phone calls or a wasted school visit.",
-      "description": "In a thread, staff tap \"Request meeting\", pick 1 to 3 of their own published slots (MUD-ADMIN-01) and send. The thread shows a meeting request card with the times and three actions: \"Accept a time\", \"Propose another\", \"Decline\". The proposed slots are held for 2 school days (D-12) and not offered to other parents (PCK-SLOT-01). Any addressed guardian may answer; the first answer settles the request and the other guardian sees it.\n\nAccept (with mode \"In person\" or \"Phone call\") creates a confirmed meeting on both sides, removes the slot from availability, releases the other held slots and notifies the other guardian. \"Propose another\" shows only the staff member's other published free slots; the chosen slot is held and the staff member confirms it. \"Decline\" requires a reason. With no answer in 2 school days the request becomes \"No response\", slots are released and the staff member is reminded to follow up. Reminders go to both sides 1 hour before the meeting. Every request and confirmation is in the audit log.",
+      "description": "In a thread, staff tap \"Request meeting\", pick 1 to 3 of their own published slots (MUD-ADMIN-01) and send. The thread shows a meeting request card with the times and three actions: \"Accept a time\", \"Propose another\", \"Decline\". The proposed slots are held for 2 school days (D-12) and not offered to other parents (PCK-SLOT-01). Any addressed guardian may answer; the first answer settles the request and the other guardian sees it.\n\nAccept (with mode \"In person\" or \"Phone call\") creates a confirmed meeting on both sides, removes the slot from availability, releases the other held slots and notifies the other guardian. \"Propose another\" shows only the staff member's other published free slots; the chosen slot is held and the staff member confirms it. \"Decline\" requires a reason. With no answer in 2 school days the request becomes \"No response\", slots are released and the staff member is reminded to follow up. Reminders go to both sides 1 hour before the meeting. Every request and confirmation is in the audit log. If the staff member does not confirm a time the guardian proposed within 2 school days (D-12), the hold is released and the guardian is told (DEC-39). Either side can cancel a confirmed meeting up to 2 hours before it starts, staff with a reason; the other side is notified (Action) and the slot is offered again; moving a meeting means cancelling and agreeing a new time (DEC-38).",
       "roles": [
         "Teacher",
         "Murshida",
@@ -221,7 +223,7 @@
         },
         {
           "id": "AC-H3",
-          "text": "\"Propose another\" shows only Ms. Hessa's other free published slots (e.g. Sun 13 Dec 12:30); after Ms. Hessa confirms it, a confirmed meeting on Sun 13 Dec 12:30 appears on both sides and the three originally proposed slots are released. (REQ-016)"
+          "text": "\"Propose another\" shows only Ms. Hessa's other free published slots (e.g. Sun 13 Dec 12:30); after Ms. Hessa confirms it, a confirmed meeting on Sun 13 Dec 12:30 appears on both sides and the three originally proposed slots are released; if she doesn't confirm within 2 school days, the hold is released and Noura sees \"Ms. Hessa didn't confirm this time. Choose another time or message the school.\" (REQ-016)"
         },
         {
           "id": "AC-H4",
@@ -230,6 +232,10 @@
         {
           "id": "AC-H5",
           "text": "After Noura accepts, Khalid sees \"Noura accepted Wed 9 Dec 13:00\" on the card and can no longer answer it."
+        },
+        {
+          "id": "AC-H6",
+          "text": "Ms. Hessa cancels the confirmed Wed 9 Dec meeting at 10:00 that day with the reason \"Called to an exam committee\"; Noura and Khalid are notified with the reason, the slot is offered again, and the card shows \"Cancelled by Ms. Hessa\"; from 11:00 (2 hours before) \"Cancel meeting\" is no longer offered to either side. (REQ-016)"
         },
         {
           "id": "AC-U1",
@@ -281,7 +287,7 @@
         },
         {
           "field": "Request status",
-          "type": "Enum: Open, Awaiting staff confirmation, Confirmed, Declined, No response",
+          "type": "Enum: Open, Awaiting staff confirmation, Confirmed, Declined, No response, Not confirmed by staff, Cancelled",
           "mandatory": "Read-only"
         },
         {
@@ -298,14 +304,16 @@
           "field": "Confirmed meeting",
           "type": "Date, start–end, mode, staff member, location if in person",
           "mandatory": "Read-only"
+        },
+        {
+          "field": "Cancellation reason",
+          "type": "Text, 1–300 characters",
+          "mandatory": "Conditional (required when staff cancel; optional for a guardian)"
         }
       ],
-      "openQuestions": [
-        "Q1: Can either side cancel or move a confirmed meeting, and how is the other side told? Not specified in UC-07.",
-        "Q2: How long does the staff member have to confirm a time the parent proposed before the hold is released? The spec assumes the same 2 school days (D-12)."
-      ],
+      "openQuestions": [],
       "dataGaps": [
-        "DG-1: Calendar contract for the staff console calendar (internal only in the pilot; no external calendar export assumed)."
+        "DG-1: Calendar contract for the staff console calendar. Working assumption: internal calendar only; no external calendar export in the pilot."
       ]
     },
     {
@@ -319,7 +327,7 @@
         "UC-07"
       ],
       "userStory": "As a staff member sending an urgent message, I can rely on the system to alert the household and the wakeela when nobody reads it within 4 school hours, without exposing its content, so that a child at risk is never left waiting on an unread phone.",
-      "description": "Teachers, the murshida and the wakeela can mark a message Urgent; parents can't (D-11). An urgent message is pushed at once, including in quiet hours (MSG-NOTIF-01), and starts a timer that counts school hours only (Sun–Thu 07:00–13:00 minus calendar holidays, D-02). Reading by any addressee stops the timer.\n\nAt 4 school hours unread, under D-01 option A, the system (a) re-notifies every linked guardian of the child without a restriction flag with a notice and inbox card reading only \"Please contact the school\" and the school's phone number: no message body, no topic, no sender role and no link to the thread for a guardian who was not an addressee; and (b) creates a call task in the wakeela's console, e.g. \"Call Noura about Lama · urgent message from the murshida unread since Tue 11:00\", with no message content. A restricted guardian is skipped and the skip is logged; the call task is still created. The call task is closed with \"Done\" or \"Couldn't reach\". Every escalation step is in the audit log.",
+      "description": "Any staff role that can message (teacher, murshida, wakeela, mudira) can mark a message Urgent; parents can't (D-11). An urgent message is pushed at once, including in quiet hours (MSG-NOTIF-01), and starts a timer that counts school hours only (Sun–Thu 07:00–13:00 minus calendar holidays, D-02). Reading by any addressee stops the timer.\n\nAt 4 school hours unread, under D-01 option A, the system (a) re-notifies every linked guardian of the child without a restriction flag, addressees included, with an urgent notice and inbox card reading only \"Please contact the school\" and the school's phone number: for an addressee the card opens the message; for a guardian who was not an addressee it has no message body, no topic, no sender role and no link to the thread (DEC-26); and (b) creates a call task in the wakeela's console, e.g. \"Call Noura about Lama · urgent message from the school unread since Tue 11:00\", with no message content and no sender name or role (DEC-29). This applies whether one guardian or both were addressees. A restricted guardian is skipped and the skip is logged; the call task is still created. The call task is closed with \"Done\" or \"Couldn't reach\"; a task still not done at 13:00 on that school day (the end of school hours) alerts the mudira, again without content (DEC-30). Every escalation step is in the audit log.",
       "roles": [
         "Teacher",
         "Murshida",
@@ -337,7 +345,7 @@
         "Noura doesn't open the message by 13:00 Tuesday.",
         "System shows \"2 of 4 school hours\", pauses the timer from 13:00 Tuesday to 07:00 Wednesday and resumes it at 07:00.",
         "At 09:00 Wednesday the timer reaches 4 school hours with the message still unread.",
-        "System sends Khalid a notification and inbox card reading only \"Please contact the school\" with Al-Yasmeen's phone number, re-notifies Noura with the same text, creates the call task \"Call Noura about Lama · urgent message from the murshida unread since Tue 11:00\" in Ms. Latifa's console and writes audit entries.",
+        "System sends Khalid a notification and inbox card reading only \"Please contact the school\" with Al-Yasmeen's phone number, re-notifies Noura with the same text (her card opens the message), creates the call task \"Call Noura about Lama · urgent message from the school unread since Tue 11:00\" in Ms. Latifa's console and writes audit entries.",
         "Ms. Latifa calls Noura and taps \"Done\" on the call task.",
         "System closes the task with the outcome, actor and time and shows \"Escalated · call done 09:25\" to Ms. Maha."
       ],
@@ -357,11 +365,11 @@
         },
         {
           "id": "AC-H3",
-          "text": "At escalation, Khalid receives exactly \"Please contact the school\" with the school's phone number, and the notice contains no message text, no topic, no sender role and no link to the thread. (REQ-018)"
+          "text": "At escalation, Khalid receives exactly \"Please contact the school\" with the school's phone number, and the notice contains no message text, no topic, no sender role and no link to the thread; Noura, the unread addressee, receives the same urgent notice, which opens the message. (REQ-018)"
         },
         {
           "id": "AC-H4",
-          "text": "At escalation, Ms. Latifa's console shows the call task \"Call Noura about Lama · urgent message from the murshida unread since Tue 11:00\" with no message text. (REQ-018)"
+          "text": "At escalation, Ms. Latifa's console shows the call task \"Call Noura about Lama · urgent message from the school unread since Tue 11:00\" with no message text and no sender name or role. (REQ-018)"
         },
         {
           "id": "AC-H5",
@@ -373,7 +381,7 @@
         },
         {
           "id": "AC-U2",
-          "text": "When Lama has only one linked guardian, only that guardian is re-notified and the call task is created."
+          "text": "When Lama has only one linked guardian, only that guardian is re-notified and the call task is created; when the message was addressed to both guardians and neither has read it, both are re-notified and the call task is created. (REQ-018)"
         },
         {
           "id": "AC-U3",
@@ -381,7 +389,7 @@
         },
         {
           "id": "AC-U4",
-          "text": "Tapping \"Couldn't reach\" keeps the task open in a \"Try again\" state and alerts the sender \"Lama's guardians could not be reached\"."
+          "text": "Tapping \"Couldn't reach\" keeps the task open in a \"Try again\" state and alerts the sender \"Lama's guardians could not be reached\"; if the task is still not \"Done\" at 13:00 that school day, Ms. Nouf receives \"Guardians of Lama could not be reached · call task open since 09:00\" with no message content."
         },
         {
           "id": "AC-U5",
@@ -421,7 +429,7 @@
         },
         {
           "field": "Call task title",
-          "type": "Text: guardian to call, child, sender role, unread since",
+          "type": "Text: guardian to call, child, \"urgent message from the school\", unread since (no sender name or role)",
           "mandatory": "Read-only"
         },
         {
@@ -431,7 +439,7 @@
         },
         {
           "field": "Call outcome",
-          "type": "Enum: Done, Couldn't reach",
+          "type": "Enum: Done, Couldn't reach (task stays open as \"Try again\"; mudira alerted at 13:00 if not Done)",
           "mandatory": "Yes"
         },
         {
@@ -445,12 +453,9 @@
           "mandatory": "Read-only"
         }
       ],
-      "openQuestions": [
-        "Q1: Under D-01 option A both addressees of a shared urgent message are re-notified; UC-07 ext. 3a5 says only a call task is created when both were addressees. The spec follows D-01; confirm.",
-        "Q2: Should \"Couldn't reach\" escalate further to the mudira after a set time?"
-      ],
+      "openQuestions": [],
       "dataGaps": [
-        "DG-1: School calendar feed (holidays, exam days) used to pause the timer, and the scheduler that fires escalations exactly at the due time."
+        "DG-1: School calendar feed and the escalation scheduler. Working assumption: holidays from the school-entered calendar (OVR-CAL-01 DG-1); exam days do not pause the timer; a scheduler checks due escalations every minute, so an escalation fires within 1 minute of its due time."
       ]
     },
     {
@@ -464,7 +469,7 @@
         "UC-07"
       ],
       "userStory": "As a guardian, I can set my quiet hours and get routine school news as one daily digest so that my phone isn't flooded while urgent messages still reach me at any time.",
-      "description": "Every notification is classified by the system as Urgent, Action or Info. Urgent (staff urgent messages, escalation notices, a stopped pickup) is pushed at once, including during quiet hours. Action (Normal messages, meeting requests, excuse and pickup decisions, forms due) is pushed but held during quiet hours until they end. Info (announcements, general updates) is never pushed one by one; it goes into one daily digest at 16:00 (D-04).\n\nIn \"Settings › Notifications\" a guardian sees the three tiers with plain-language examples and can change her quiet hours (default 22:00–06:00). Urgent can't be turned off and isn't affected by quiet hours. If the digest time falls inside her quiet hours, the digest is sent when they end. A day without Info items sends no digest. All items stay in the in-app inbox whatever the push setting. Caregivers get only pickup-related notifications (D-20).",
+      "description": "Every notification is classified by the system as Urgent, Action or Info using the shared tier table in DEC-34. Urgent (staff urgent messages, escalation notices, a pickup stopped at the gate, an approved pickup cancelled, revoked or expired on its day) is pushed at once, including during quiet hours. Action (Normal messages and replies, meeting requests and changes, excuse, dispute and pickup decisions, passes and handovers, forms and reminders, delegation changes, important announcements) is pushed but held during quiet hours until they end. Info (announcements, new assignments and grades) is never pushed one by one; it goes into one daily digest at 16:00, fixed for the pilot (D-04, DEC-36). A push shows only what happened, the school and the child's first name, e.g. \"New message from Al-Yasmeen about Lama\", never the message text, topic, reason or category; the content is shown only inside the app after sign-in (DEC-35).\n\nIn \"Settings › Notifications\" a guardian sees the three tiers with plain-language examples and can change her quiet hours (default 22:00–06:00, at most 12 hours, DEC-37). Urgent can't be turned off and isn't affected by quiet hours. If the digest time falls inside her quiet hours, the digest is sent when they end. A day without Info items sends no digest. All items stay in the in-app inbox whatever the push setting. Caregivers get only pickup-related notifications (D-20).",
       "roles": [
         "Parent / guardian",
         "Caregiver (pickup notifications only)"
@@ -494,7 +499,7 @@
         },
         {
           "id": "AC-H2",
-          "text": "An Urgent message sent at 22:40 during Noura's quiet hours is pushed at 22:40. (REQ-043)"
+          "text": "An Urgent message sent at 22:40 during Noura's quiet hours is pushed at 22:40, and the push reads \"Urgent message from Al-Yasmeen about Lama\" without the message text. (REQ-043)"
         },
         {
           "id": "AC-H3",
@@ -514,7 +519,7 @@
         },
         {
           "id": "AC-U2",
-          "text": "Saving quiet hours with the same start and end time is blocked with \"Start and end must be different\"."
+          "text": "Saving quiet hours with the same start and end time is blocked with \"Start and end must be different\", and quiet hours longer than 12 hours are blocked with \"Quiet hours can be at most 12 hours\"."
         },
         {
           "id": "AC-U3",
@@ -552,7 +557,7 @@
         },
         {
           "field": "Quiet hours end",
-          "type": "Time HH:MM, default 06:00, different from start",
+          "type": "Time HH:MM, default 06:00, different from start; quiet hours at most 12 hours",
           "mandatory": "Yes"
         },
         {
@@ -574,14 +579,16 @@
           "field": "Save state",
           "type": "Enum: Saved, Waiting for connection",
           "mandatory": "Read-only"
+        },
+        {
+          "field": "Push text",
+          "type": "Template per event: event, school and child first name only, e.g. \"New message from Al-Yasmeen about Lama\"; never message text, topic, reason or category",
+          "mandatory": "Read-only"
         }
       ],
-      "openQuestions": [
-        "Q1: Should a guardian be able to change the digest time or receive Info pushes individually? The spec fixes the digest at 16:00 for the pilot (D-04).",
-        "Q2: Should quiet hours have a maximum length so Action items (e.g. a pickup decision) aren't held too long?"
-      ],
+      "openQuestions": [],
       "dataGaps": [
-        "DG-1: The mapping of every notification event across epics to a tier must be agreed as one shared table (e.g. pickup approval = Action, stopped pickup = Urgent)."
+        "DG-1: The mapping of every notification event across epics to a tier. Resolved by the shared tier table in DEC-34 (decision log); working assumption for the mock push service: one template per event as in DEC-35."
       ]
     }
   ],

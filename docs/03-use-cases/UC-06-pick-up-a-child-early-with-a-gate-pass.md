@@ -49,14 +49,14 @@
 - **5b. Ms. Latifa is absent:** Ms. Nouf (mudir) approves from her console as an override with a logged reason (REQ-038).
 - **7a. Sara's phone has no connectivity at the gate (airplane mode):** the pass opens from device storage. The QR code still refreshes every 30 seconds. A banner shows "Offline · pass saved 09:52"; Lama's status card shows "Updated at 09:52" (REQ-045).
 - **7b. Noura opens the pass on her own phone:** she sees the pass details and status ("Issued to Sara · Not used yet") but no QR code; the pass is shown only on the named collector's device (REQ-012).
-- **8a. The gate device is offline:** the console verifies against its cached list of today's passes and revocations. If the cache was synced within the last 15 minutes, it shows the normal result and records the handover locally, uploading it within 1 minute of reconnecting. If the cache is older than 15 minutes, it shows amber "Can't confirm revocation · Call the wakeel's office" and enables "Confirm handover" only after Ms. Latifa approves by phone, which is logged.
+- **8a. The gate device is offline:** the console verifies against its cached list of today's passes and revocations. If the cache was synced within the last 15 minutes, it shows the normal result and records the handover locally, uploading it within 1 minute of reconnecting. If the cache is older than 15 minutes, it shows amber "Can't confirm revocation · Call the wakeel's office" and enables "Confirm handover" only after Ms. Latifa approves by phone by reading out the 4-digit approval code her console shows for that pass, which the gate device checks offline; the approval is logged (DEC-78).
 - **9a. Re-scan of a used pass (11:40, same QR):** red "REJECTED · Already used at 11:21". No handover button. Scan logged (REQ-012).
 - **9b. Expired pass (Sara arrives at 12:05):** red "REJECTED · Expired at 12:00". Logged. Sara's app offers "Ask for a new time", which starts a new request at step 2 with Noura notified (REQ-012).
 - **9c. Too early (10:45):** amber "NOT YET VALID · from 11:00". Logged; Sara can scan again from 11:00.
 - **9d. Screenshot or forwarded image of the pass:** the code in the image is more than 60 seconds old, so the system shows red "REJECTED · Not a live pass" and alerts Ms. Latifa. Logged with the pass ID (REQ-012).
 - **9e. Revoked pass (Noura revoked Sara's delegation at 11:05, UC-05 ext. 11a, or the school added a 'no pickup' flag on Sara):** red "REJECTED · Revoked". Logged. Noura is reminded that no collector is booked (REQ-012, REQ-042).
 - **10a. The person holding the live pass is not Sara (ID name doesn't match):** Umm Saad taps "ID doesn't match". Lama is not released. The pass is suspended, the event is logged, Ms. Latifa gets an urgent alert, and Noura is notified "The pickup for Lama was stopped at the gate. Contact the school."
-- **\*a. Umm Saad tries to open grades, messages or cases (e.g. a direct link):** the gate console has no such navigation; the request is refused with "Not available for the gate role" and logged (REQ-039, REQ-034).
+- **\*a. Umm Saad tries to open grades, messages or cases (e.g. a direct link):** the gate console has no such navigation; the request is refused with "The gate sees pass data only" and logged (REQ-039, REQ-034).
 
 ## Business rules
 

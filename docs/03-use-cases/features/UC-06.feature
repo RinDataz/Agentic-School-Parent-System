@@ -99,5 +99,5 @@ Feature: Pick up a child early with a gate pass
     And Ms. Latifa receives an urgent alert "Pickup stopped at Gate 1 for Lama"
     And Noura receives "The pickup for Lama was stopped at the gate. Contact the school."
     When Umm Saad opens a link to Lama's grades
-    Then access is refused with "Not available for the gate role"
+    Then access is refused with "The gate sees pass data only"
     And the refusal is logged

@@ -6,9 +6,9 @@
 |---|---|
 | Target release | Pilot |
 | Epic | **Mudir Console** (E10) |
-| Document status | DRAFT · Gate 3 review |
+| Document status | Reviewed · decisions DEC-26–DEC-91 applied |
 | Product Owner | Rinad Almjishai |
-| Product Reviewer | — |
+| Product Reviewer | Review Board |
 | Product Designer | — |
 
 ## Purpose
@@ -49,7 +49,7 @@ With no formal, recorded school-to-parent channel, the school cannot prove what 
 As the mudir, I can see what is late or at risk across the school, each item linked to its owner, and nudge or reassign it, so that I spend my time on what is going wrong rather than on routine approvals.
 
 **Description**  
-Exceptions shows six cards required by REQ-029, each with a count, oldest age and owner: Chronic absentees (5 or more unexcused absences this term, D-23 · owner wakeel), Excuses pending over 1 school day (owner wakeel), Staff replies past expected time (thread reference and staff owner), Overdue counseling cases (case reference and owner only, never the student's name or content, D-21), Forms not returned before deadline (form, missing count, creator as owner) and Today's pickups (approved early pickups · owner wakeel, gate attendant). Disputes unanswered after 3 school days also appear, per D-07, with the wakeel or grading teacher as owner. Lists are populated from mock data; an empty list shows "Nothing needs action" with the last-check time.
+Exceptions shows six cards required by REQ-029, each with a count, oldest age and owner: Chronic absentees (5 or more unexcused absences this term, D-23 · owner wakeel), Excuses pending over 1 school day (owner wakeel), Staff replies past expected time (thread reference and staff owner; a parent message is past its expected time when it has no staff reply by the expected reply time shown to the parent, i.e. the end of office hours on the next school day, DEC-49), Overdue counseling cases (case reference and owner only, never the student's name or content, D-21), Forms not returned before deadline (form, missing count, creator as owner) and Today's pickups (approved early pickups · owner wakeel, gate attendant). Disputes unanswered after 3 school days appear as a seventh card, per D-07 (DEC-50), with the wakeel or grading teacher as owner. Lists are populated from mock data; an empty list shows "Nothing needs action" with the last-check time.
 
 Opening an item routes to an owner summary (reference, age, owner) with Remind owner (sends the owner a task linked to her queue and logs it) or Reassign (to another holder of the same role; counseling cases only to another MUR holder). The dashboard never opens counseling notes or circumstance details and has no per-parent figures: parent-related numbers are aggregates or medians only.
 
@@ -79,11 +79,12 @@ Mudir
 
 **Acceptance Criteria**
 
-- AC-H1: The dashboard shows the lists "Chronic absentees", "Excuses pending over 1 school day", "Staff replies past expected time", "Overdue counseling cases", "Forms not returned before deadline" and "Today's pickups", each populated from mock data with a link to its responsible role. (REQ-029)
+- AC-H1: The dashboard shows the lists "Chronic absentees", "Excuses pending over 1 school day", "Staff replies past expected time", "Overdue counseling cases", "Forms not returned before deadline" and "Today's pickups", each populated from mock data with a link to its responsible role, plus a seventh card "Disputes unanswered over 3 school days". (REQ-029)
 - AC-H2: "Excuses pending over 1 school day" shows 4 items linked to owner Ms. Latifa, and Remind owner creates a task in her queue and a log entry.
 - AC-H3: "Overdue counseling cases" shows "C-2026-0117" with owner Ms. Maha and no student name or note.
-- AC-H4: "Forms not returned before deadline" shows "Science museum trip – permission (5-B) · 1 of 25 missing · owner Ms. Hessa".
+- AC-H4: "Forms not returned before deadline" shows "Science museum trip – permission (5/2) · 1 of 25 missing · owner Ms. Hessa".
 - AC-H5: Reassigning an overdue case offers only other MUR role holders; reassigning an excuse offers only WKL role holders.
+- AC-H6: Noura's message sent Tue 8 Dec 21:00 with "Expected reply by Wed 9 Dec, 14:00" and no reply appears at 14:01 on Wed 9 Dec in "Staff replies past expected time" with the thread reference and owner Ms. Hessa, and leaves the list when she replies. (REQ-029)
 - AC-U1: No list or drill-down shows a figure for an individual parent (e.g. response time, read speed or a guardian ranking); parent-related figures are aggregates or medians only. (REQ-029)
 - AC-U2: Opening an overdue case or a circumstance-related item never opens case notes or declaration details; a direct request is refused with "Case details are restricted to the murshida".
 - AC-U3: An empty list shows "Nothing needs action" with the time of the last check.
@@ -109,12 +110,11 @@ Mudir
 
 **Open Questions**
 
-- Q1: What is the "expected time" for a staff reply: next school day, or a per-role target? (Office hours are set by D-03, but no reply target is defined.)
-- Q2: Should the D-07 unanswered disputes list be confirmed as a seventh card, or merged into an existing one?
+—
 
 **Data Gaps**
 
-- DG-1: Noor mock term-attendance feed needed to compute chronic absentees (D-23).
+- DG-1: Noor mock term-attendance feed for chronic absentees. Working assumption: the mock returns unexcused absence days per student for the term; excuse status comes from this system (OVR-ABS-01 DG-1).
 
 ---
 
@@ -126,7 +126,7 @@ As the mudir, I can publish an announcement to the whole school, a grade or a cl
 **Description**  
 Announcements › New offers a target picker (School / Grade / Class) showing the student count, a text body and an optional attachment (D-06). On Publish the announcement is delivered to the linked guardians of the targeted students only, as an Info-tier item that follows the guardian's notification settings and daily 16:00 digest (D-04, MSG-NOTIF-01). Guardians with a "no contact" restriction flag are skipped; caregivers never receive announcements (D-20).
 
-The sent list shows each announcement's read rate as "Read rate: Z% · X of Y students", where a student counts as reached when at least one linked guardian has read it. No per-parent breakdown is shown. Only the mudir publishes announcements in the pilot.
+The sent list shows each announcement's read rate as "Read rate: Z% · X of Y students", where a student counts as reached when at least one linked guardian has read it. No per-parent breakdown is shown. Only the mudir publishes announcements in the pilot. An announcement can't be edited after publishing; the mudir can withdraw it, which removes it from inboxes and unsent digests and leaves "Withdrawn by the school" for guardians who already have it; a correction is a new announcement (DEC-51). The mudir may mark a time-critical announcement "Important", which makes it Action tier: pushed, but still held during quiet hours (DEC-52).
 
 **Roles**  
 Mudir
@@ -153,9 +153,10 @@ Mudir
 **Acceptance Criteria**
 
 - AC-H1: An announcement targeted to Grade 5 reaches the guardians of the 75 Grade 5 students, including Noura and Khalid for Lama, and no guardian of a Grade 4 or Grade 6 student. (REQ-030)
-- AC-H2: When guardians of 48 of the 75 students have read it, the sent list shows "Read rate: 64% · 48 of 75 students". (REQ-030)
-- AC-H3: A student counts once as reached when either guardian reads it; a second guardian reading does not increase X.
-- AC-H4: An announcement targeted to class 5-B reaches only the guardians of its 25 students.
+- AC-H2: When guardians of 48 of the 75 students have read it, the sent list shows "Read rate: 64% · 48 of 75 students"; a student counts once as reached when either guardian reads it, and a second guardian reading does not increase X. (REQ-030)
+- AC-H3: An announcement targeted to class 5/2 reaches only the guardians of its 25 students. (REQ-030)
+- AC-H4: An announcement marked "Important" ("School closed tomorrow, Wed 9 Dec") is pushed to each targeted guardian at once as Action tier, held until quiet hours end for a guardian in quiet hours, and is not added to the digest.
+- AC-H5: Withdrawing a published announcement removes it from inboxes and from digests not yet sent; a guardian who already opened it sees "Withdrawn by the school · 08 Dec 10:15"; the withdrawal is logged and the announcement has no Edit action.
 - AC-U1: A guardian with a "no contact" restriction flag does not receive it; the student still counts in Y and can be reached through the other guardian.
 - AC-U2: Sara (caregiver, 'view' delegation) does not receive the announcement.
 - AC-U3: Publishing with an empty body is blocked with "Write the announcement text"; publishing without a target is blocked with "Choose who receives this".
@@ -177,12 +178,12 @@ Mudir
 | Target value | Grade or class picker with student count | Conditional (when Grade or Class) |
 | Published by and at | Mudir name, date-time | Read-only |
 | Read rate | Text "Read rate: Z% · X of Y students" | Read-only |
-| Notification tier | Fixed: Info | Read-only |
+| Notification tier | Enum: Info (default) / Action when marked "Important" | Yes (default Info) |
+| Announcement state | Enum: Published, Withdrawn (with time) | Read-only |
 
 **Open Questions**
 
-- Q1: Can a published announcement be edited or withdrawn, and if so, what do guardians who already read it see?
-- Q2: Should the mudir be able to mark an announcement Action tier (e.g. a closure tomorrow) so it bypasses the daily digest?
+—
 
 **Data Gaps**
 
@@ -198,9 +199,9 @@ As the mudir, I can assign and remove staff roles and classes and publish visit 
 **Description**  
 Staff & roles lists every staff account with role chips (TCH, MUR, WKL, MUD, GATE), assigned classes and subjects, and an "access ends" status. The mudir assigns or removes roles and classes; each change is written to the audit log with actor and time. Removing a role ends that account's sessions immediately in the prototype (and never later than 24 hours after the change) and refuses later requests with "Access ended", logging each refused attempt. The role model enforces REQ-034: parents see only their own children; caregivers only their delegated scope; teachers only their classes; the gate only pass data; the wakeel no counseling details; the mudir no circumstance details. The wakeel can never be given counseling access, and the last mudir cannot be removed.
 
-Visit slots lets the mudir publish slots with date, start time, length and purpose (e.g. six 20-minute slots on Tue 15 Dec 2026 10:00–12:00 for "Meet the mudira"). Published slots become bookable in the parent app (PCK-SLOT-01); a booked slot is removed for everyone else at once and the mudir sees "N of M booked". Overlapping slots are rejected.
+Visit slots lets the mudir publish slots for any host, and every staff member publishes her own slots in "My slots" (DEC-28), with date, start time, length and purpose (e.g. six 20-minute slots on Tue 15 Dec 2026 10:00–12:00 for "Meet the mudira"). Published slots become bookable in the parent app (PCK-SLOT-01); a booked slot is removed for everyone else at once and the mudir sees "N of M booked". Overlapping slots for the same host are rejected. A host, or the mudir, can withdraw a booked slot with a reason; the guardian is notified and offered the host's next free slots (DEC-38). Staff accounts are imported from the mock Noor staff list; the mudir assigns roles, and can add an account by hand for staff not on the list (e.g. a gate attendant), verified through the simulated single sign-on (DEC-41).
 
-Role restriction test matrix (each refused with the exact message): Noura (PAR) requesting a non-child's grades → "Not available"; Sara (CG, pickup) requesting Lama's grades → "Outside your delegated access"; Ms. Hessa (TCH) requesting 5-C's register → "You are not assigned to this class"; Umm Saad (GATE) requesting Lama's messages → "The gate sees pass data only"; Ms. Latifa (WKL) requesting C-2026-0117 notes → "The wakeel role cannot see counseling details"; Ms. Nouf (MUD) requesting D-2026-0042 → "Circumstance details are restricted to the murshida".
+Role restriction test matrix (each refused with the exact message): Noura (PAR) requesting a non-child's grades → "You don't have access to this child."; Sara (CG, pickup) requesting Lama's grades → "Outside your delegated access"; Ms. Hessa (TCH) requesting 5/3's register → "You are not assigned to this class"; Umm Saad (GATE) requesting Lama's messages → "The gate sees pass data only"; Ms. Latifa (WKL) requesting C-2026-0117 notes → "The wakeel role cannot see counseling details"; Ms. Nouf (MUD) requesting D-2026-0042 → "Circumstance details are restricted to the murshida".
 
 **Roles**  
 Mudir
@@ -214,7 +215,7 @@ Mudir
 
 1. Mudir opens Staff & roles and removes the TCH role from T-0417.
 2. System writes a role-change entry (actor Ms. Nouf, 13 Dec 2026 10:10), ends T-0417's sessions and marks the account "Access ended".
-3. Mudir assigns Ms. Hessa as class teacher of 5-B for the second term and saves.
+3. Mudir assigns Ms. Hessa as class teacher of 5/2 for the second term and saves.
 4. System applies the assignment, writes a role-change entry and updates Ms. Hessa's allowed classes.
 5. Mudir opens Visit slots and creates six 20-minute slots on Tue 15 Dec 2026 from 10:00 to 12:00, purpose "Meet the mudira", and taps Publish.
 6. System validates for overlaps and past times and makes the six slots bookable in the parent app.
@@ -232,11 +233,12 @@ Mudir
 - AC-H2: After Noura books 10:20, Khalid and other parents are no longer offered 10:20, and the mudir sees "1 of 6 booked".
 - AC-H3: Removing the TCH role from T-0417 writes a role-change entry with actor "Ms. Nouf" and time "13 Dec 2026 10:10" to the audit log.
 - AC-H4: Each of the six role requests in the restriction test matrix is refused with its exact message. (REQ-034)
-- AC-U1: A request from T-0417 to class 5-B at 13 Dec 2026 10:30 is refused with "Access ended" and the refused attempt is logged. (REQ-034)
+- AC-H5: Ms. Nouf withdraws the booked 10:20 slot with the reason "Ministry visit"; Noura receives "Your meeting on Tue 15 Dec 10:20 was cancelled by the school: Ministry visit" with the next free slots, and the withdrawal is logged. (REQ-031)
+- AC-U1: A request from T-0417 to class 5/2 at 13 Dec 2026 10:30 is refused with "Access ended" and the refused attempt is logged. (REQ-034)
 - AC-U2: Giving Ms. Latifa (WKL) access to counseling cases is refused with "The wakeel role cannot see counseling details".
 - AC-U3: Removing the MUD role from the only mudir is refused with "A school must keep at least one mudir".
 - AC-U4: Publishing a slot that overlaps an existing one is rejected with "Overlaps 10:00–10:20"; a slot in the past is rejected with "Slot must be in the future".
-- AC-U5: A non-mudir opening Staff & roles or Visit slots is refused with "Only the mudir can manage staff roles and slots".
+- AC-U5: A non-mudir opening Staff & roles is refused with "Only the mudir can manage staff roles"; a teacher publishing a slot for another host is refused with "You can publish only your own slots", while her own slots in "My slots" become bookable. (REQ-031)
 
 **User Story ID:** MUD-ADMIN-01  
 **Priority:** Must · **Requirements:** REQ-031, REQ-034 · **Use cases:** UC-11
@@ -256,20 +258,18 @@ Mudir
 | Slot start and end | Time range within school hours | Yes |
 | Slot length | Enum: 10 / 15 / 20 / 30 minutes | Yes |
 | Slot purpose | Text, max 80 characters, e.g. "Meet the mudira" | Yes |
-| Slot host | Staff picker (default: the mudir) | Yes |
+| Slot host | Staff picker for the mudir (default: the mudir); fixed to herself for other staff | Yes |
 | Mode | Enum: In person / Phone call | Yes |
 | Booking status | Enum: Bookable / Held / Booked (by guardian) | Read-only |
 | Booked count | Text "N of M booked" | Read-only |
 
 **Open Questions**
 
-- Q1: UC-07 has teachers publishing their own meeting slots, while UC-11 BR-6 says only the mudir publishes slots. Pilot assumption: the mudir publishes slots and may set any staff member as host; confirm whether staff may publish their own.
-- Q2: What happens to booked meetings when the mudir cancels a slot: notify the guardian and offer the next free slot?
-- Q3: Staff accounts are created how: from a Noor staff list, or by the mudir manually?
+—
 
 **Data Gaps**
 
-- DG-1: Source of staff identities and class assignments (Noor staff export or manual entry).
+- DG-1: Source of staff identities and class assignments. Working assumption: a mock Noor staff list import with national ID, name and class/subject assignments; roles are assigned in this system (DEC-41).
 
 ---
 
@@ -281,7 +281,7 @@ As the mudir, I can inspect a tamper-evident log of every school-to-parent conta
 **Description**  
 The audit log records, each with actor and time: every school-to-parent contact (message, meeting request, announcement, form and reminder), every read of circumstance, case and attachment records, every delegation, every pass issue and scan, every role change, consent withdrawals, retention purges and refused access attempts. Entries are append-only and hash-chained; no role can edit or delete them and the console offers no edit or delete control. An integrity badge shows "Integrity verified · N entries" or, if the stored chain was altered outside the system, "Integrity broken at entry N".
 
-The log shows record references only, never record content (e.g. "08 Dec 2026 08:05 · Ms. Maha · read · Declaration D-2026-0042"). Filters: event type, actor, date range. The "School-to-parent contacts" filter lists sender, recipient guardian, channel and time. Only the mudir can view the log; any other role is refused and the refused attempt is itself logged.
+The log shows record references only, never record content (e.g. "08 Dec 2026 08:05 · Ms. Maha · read · Declaration D-2026-0042"). Filters: event type, actor, date range. The "School-to-parent contacts" filter lists sender, recipient guardian, channel and time. Only the mudir can view the log; any other role is refused and the refused attempt is itself logged. Entries are kept for 2 years and then removed by the retention job from the oldest end, with a signed checkpoint so the chain still verifies (DEC-54). The log cannot be exported in the pilot (DEC-53).
 
 **Roles**  
 Mudir
@@ -314,6 +314,7 @@ Mudir
 - AC-U2: Ms. Latifa, Ms. Maha, Ms. Hessa or Umm Saad opening the audit log URL see "Only the mudir can view the audit log", and the refused attempt is logged. (REQ-017)
 - AC-U3: When the stored chain is altered outside the system, the badge shows "Integrity broken at entry 1,102".
 - AC-U4: A date range with the end before the start is rejected with "End date must be on or after start date".
+- AC-U5: The audit log offers no export or download; a direct export request is refused with "Exports are not available in the pilot" and the refused attempt is logged.
 
 **User Story ID:** MUD-AUDIT-01  
 **Priority:** Must · **Requirements:** REQ-017 · **Use cases:** UC-11
@@ -337,8 +338,7 @@ Mudir
 
 **Open Questions**
 
-- Q1: How long is the audit log itself kept? D-22 does not list it; V-04 (PDPL) may set a minimum or maximum.
-- Q2: Is an export of filtered entries needed for the pilot, given ministry reporting export (OPS-10) is deferred?
+- Q1: Resolved as assumption → DEC-54 (verify V-04): audit entries are kept 2 years, references only, then removed with a signed checkpoint.
 
 **Data Gaps**
 
@@ -352,7 +352,7 @@ Mudir
 As the mudir, I can see and set how long each type of sensitive record is kept, and rely on a nightly job to delete or anonymise expired records with every purge logged, so that the school keeps only what it needs.
 
 **Description**  
-Retention shows one row per record type with its period and start event (D-22 defaults): excuse attachments 90 days after the decision; pickup passes 30 days after their window; declarations 30 days after the academic year ends; counseling cases 1 year after closing; messages 2 years. The mudir can change a period; the change shows how many records will be purged at the next run, needs confirmation, and is logged with old and new values. A nightly retention job (02:00) deletes or anonymises records at the end of their period: an excuse attachment is deleted and the excuse shows "Attachment removed – retention period ended"; a declaration's text and attachment are deleted, keeping only an anonymised count; a closed case is anonymised (student identity removed, status history kept); passes and messages are deleted. A record under an open dispute (OVR-DISP-01) is skipped with "Purge deferred – open dispute" and retried nightly. Every purge is written to the audit log.
+Retention shows one row per record type with its period and start event (D-22 defaults): excuse attachments 90 days after the decision; pickup passes 30 days after their window; declarations 30 days after the academic year ends; counseling cases 1 year after closing; messages 2 years; form responses and uploads 90 days after the form closes (DEC-58); audit log 2 years (DEC-54). The mudir can shorten a period but not lengthen it beyond the default, which is set centrally (DEC-57); the change shows how many records will be purged at the next run, needs confirmation, and is logged with old and new values. A nightly retention job (02:00) deletes or anonymises records at the end of their period: an excuse attachment is deleted and the excuse shows "Attachment removed – retention period ended"; a declaration's text and attachment are deleted, keeping only an anonymised count; a closed case is anonymised (student identity removed, status history kept); passes and messages are deleted. A record under an open dispute (OVR-DISP-01) is skipped with "Purge deferred – open dispute" and retried nightly. Every purge is written to the audit log.
 
 In prototype demo mode, Retention › Mock clock lets the mudir set the simulated date and run the job; the panel is marked "Demo mode" and is hidden outside it, where the job uses the server clock.
 
@@ -392,6 +392,7 @@ Mudir
 - AC-U2: A period that is empty, zero or not a whole number is rejected with "Enter a period of at least 1 day".
 - AC-U3: Outside demo mode the Mock clock panel is not shown and a request to it is refused.
 - AC-U4: A non-mudir opening Retention is refused with "Only the mudir can change retention settings".
+- AC-U5: Changing the message period from 2 years to 3 years is refused with "Periods can only be shortened at school level"; shortening it to 18 months is accepted after confirmation.
 
 **User Story ID:** MUD-RET-01  
 **Priority:** Should · **Requirements:** REQ-048 · **Use cases:** UC-11
@@ -402,9 +403,9 @@ Mudir
 
 | Field Name | Type / Allowed Values | Mandatory |
 |---|---|---|
-| Record type | Enum: Excuse attachment / Pickup pass / Declaration / Counseling case / Message | Read-only |
-| Retention period | Integer with unit (days / months / years), ≥ 1 day | Yes |
-| Start event | Enum: Decision / Pass window end / Academic year end + 30 days / Case closed / Sent | Read-only |
+| Record type | Enum: Excuse attachment / Pickup pass / Declaration / Counseling case / Message / Form response and upload / Audit log entry | Read-only |
+| Retention period | Integer with unit (days / months / years), ≥ 1 day and ≤ the central default | Yes |
+| Start event | Enum: Decision / Pass window end / Academic year end + 30 days / Case closed / Sent / Form closed / Entry written | Read-only |
 | Purge action | Enum: Delete / Anonymise | Read-only |
 | Next items due | List: reference, due date | Read-only |
 | Records affected by change | Integer | Read-only |
@@ -414,13 +415,11 @@ Mudir
 
 **Open Questions**
 
-- Q1: V-04 – confirm the D-22 periods against PDPL; if declarations are 'sensitive' data the period may need to be shorter.
-- Q2: Should the mudir be allowed to change periods at all in the pilot, or should they be set centrally by the ministry with the mudir seeing them read-only?
-- Q3: Are form responses and uploads (E6) a separate record type, or covered by excuse-attachment rules?
+- Q1: Resolved as assumption → DEC-55 (verify V-04): the D-22 periods stand, with declarations treated as sensitive personal data.
 
 **Data Gaps**
 
-- DG-1: Whether purges must also be propagated to copies held in Noor or notification provider logs.
+- DG-1: Whether purges must reach copies in Noor or notification provider logs. Working assumption: purges cover this system's copies only; Noor's official records are outside its retention scope; push payloads carry no content (DEC-35), so provider logs hold nothing to purge.
 
 ---
 

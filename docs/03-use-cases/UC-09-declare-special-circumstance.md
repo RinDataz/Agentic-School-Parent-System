@@ -30,15 +30,15 @@
 9. Ms. Maha marks it **Verified** and adds the support entries "13 Dec 2026 – Weekly check-in, Sundays" and "13 Dec 2026 – Place in after-school homework club".
 10. The system shows status "Verified · 08 Dec 2026 08:12 · Ms. Maha" with both dated support entries, and Noura's app updates to "Verified".
 11. Ms. Maha opens **Care flags**, enables the 'needs care' flag for Lama for Ms. Hessa only, and leaves all other teachers unselected.
-12. The system shows a 'needs care' marker beside Lama's name in Ms. Hessa's class 5-B list, with the tooltip "Please contact the murshida for guidance", and no category, text or attachment. No other teacher sees a flag.
+12. The system shows a 'needs care' marker beside Lama's name in Ms. Hessa's class 5/2 list, with the tooltip "Please contact the murshida for guidance", and no category, text or attachment. No other teacher sees a flag.
 13. Thursday 17 Dec 2026, after the window closes, Ms. Nouf opens **Care overview** in the mudir console.
 14. The system shows school-level counts per category, e.g. "Low income: 9 · Orphan: 6 · Parent working away: <5 · Parent deployed at the border: <5", with no names, classes or grades.
 
 ## Extensions
-- 2a. *The declaration window has closed:* the system shows "The window closed on 17 Dec 2026. Contact Ms. Maha through Messages" and no submit control.
-- 3a. *Noura tries to attach a 12 MB file:* the system rejects it with "Maximum 5 MB, PDF or image".
+- 2a. *The declaration campaign has ended:* the declaration stays available all year; a declaration submitted after 17 Dec 2026 reaches the murshida's queue as usual. The campaign window only drives the notification and one reminder (DEC-82).
+- 3a. *Noura tries to attach a 12 MB file:* the system rejects it with "Attach a PDF, JPG or PNG up to 5 MB".
 - 5a. *Noura taps Submit without ticking consent:* the button is disabled; if forced through the API, the system rejects the request with "Consent required" and stores nothing.
-- 6a. *Khalid opens Lama's profile:* he sees "Confidential declaration submitted by Noura · 07 Dec 2026 · Verified" but not the category, text or attachment, and cannot withdraw it. *(Assumption to confirm in Stage 4: co-guardian visibility limited to existence and status.)*
+- 6a. *Khalid opens Lama's profile:* he sees "Confidential declaration submitted by Noura · 07 Dec 2026 · Verified" but not the category, text or attachment, and cannot withdraw it. *(D-17; DEC-84: Khalid may also submit a declaration of his own, which Noura then sees as existence and status only.)*
 - 6b. *Ms. Latifa (WKL), Sara (CG) or Umm Saad (GATE) look up Lama:* no declaration, status or flag is shown.
 - 9a. *The attachment does not match the circumstance:* Ms. Maha marks the declaration **Needs information** with the message "Please attach a letter dated within the last 3 months". Noura sees the request and can resubmit; status history keeps both entries with dates.
 - 11a. *Ms. Maha enables no flag:* Ms. Hessa and every other teacher see no marker for Lama.
@@ -49,7 +49,7 @@
 - W1. *Noura withdraws consent on 05 Jan 2027:* she taps **Withdraw consent** and confirms. The system sets D-2026-0042 to **Withdrawn**, stops processing (no new support entries can be added), removes Ms. Hessa's 'needs care' flag, notifies Ms. Maha "Consent withdrawn for D-2026-0042", excludes it from Ms. Nouf's counts, and logs "Consent withdrawn by Noura · 05 Jan 2027 18:30". Existing records are then kept only as long as required and purged by the retention job (UC-11).
 
 ## Business rules
-- BR-1 The circumstances declaration is a dedicated flow, never built as or listed among general forms (REQ-022).
+- BR-1 The circumstances declaration is a dedicated flow, never built as or listed among general forms, and available all year (REQ-022, DEC-82). Categories: orphan, parent deployed at the border, low income, parent working away from home for extended periods, and other (description required, DEC-83).
 - BR-2 A declaration cannot be submitted without the purpose notice being displayed and explicit consent being ticked; consent is stored with guardian, time and notice version (REQ-022).
 - BR-3 Withdrawing consent stops all further processing immediately and is logged (REQ-022).
 - BR-4 Category, free text and attachments are visible only to the murshida (and an active deputy murshida during cover, UC-08) (REQ-023).

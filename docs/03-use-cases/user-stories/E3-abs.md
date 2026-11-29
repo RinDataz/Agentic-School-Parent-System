@@ -6,9 +6,9 @@
 |---|---|
 | Target release | Pilot |
 | Epic | **Absences & Excuses** (E3) |
-| Document status | DRAFT · Gate 3 review |
+| Document status | Reviewed · decisions DEC-26–DEC-91 applied |
 | Product Owner | Rinad Almjishai |
-| Product Reviewer | — |
+| Product Reviewer | Review Board |
 | Product Designer | — |
 
 ## Purpose
@@ -47,7 +47,7 @@ As a guardian, I can submit an excuse for my child's absence with a reason, a no
 **Description**  
 From the home inbox item ("Lama · Absence on Wed 25 Nov has no excuse · Excuse by Mon 30 Nov") or from the absence detail (OVR-ABS-01), a linked guardian opens "Excuse an absence". The absence header (child, date, periods, "Source: Noor · synced HH:MM") is pre-filled and read-only. The guardian picks one reason category, writes a note of up to 300 characters and may attach one PDF, JPG or PNG of up to 5 MB (D-06). An excuse can be submitted up to 3 school days after the absence (D-05, to verify with V-01 and V-03). One active excuse is allowed per absence, whichever guardian sends it.
 
-On send, the absence becomes "Excuse submitted" for every guardian of the child, the inbox item disappears for both guardians, and the excuse enters the wakeela's "Excuses" queue of the child's own school (ABS-REVIEW-01). If the phone is offline, the excuse is kept as a draft on the device and sent automatically when the connection returns. Caregivers never see the excuse action. Easy mode presents the same form as 3 single-question screens.
+On send, the absence becomes "Excuse submitted" for every guardian of the child, the inbox item disappears for both guardians, and the excuse enters the wakeela's "Excuses" queue of the child's own school (ABS-REVIEW-01). If the phone is offline, the excuse is kept as a draft on the device and sent automatically when the connection returns. Caregivers never see the excuse action. Easy mode presents the same form as 3 single-question screens. An excuse cannot be edited after sending; until it is decided, the submitter can withdraw it and send a new one inside the window (DEC-69). Absences covering only some periods use the same reason list (DEC-64).
 
 **Roles**  
 Parent / guardian
@@ -82,8 +82,8 @@ Parent / guardian
 - AC-H1: After Noura sends a complete excuse, the absence status changes to "Excuse submitted" for Noura and for Khalid. (REQ-008)
 - AC-H2: After Noura sends the excuse, it appears in Ms. Latifa's "Excuses" queue with reason, note and attachment, and does not appear in Ms. Nouf's decision queue. (REQ-008)
 - AC-H3: An excuse for Faisal's absence is routed to the wakeel of Al-Fajr Intermediate School for Boys; Al-Yasmeen staff never see it.
-- AC-H4: When Noura picks "Other", the note becomes required with at least 20 characters, and "Send excuse" stays disabled until it is met.
-- AC-U1: Tapping "Send excuse" without a reason moves focus to "Reason" and shows "Choose a reason"; a screen reader announces the error and nothing is sent.
+- AC-H4: Until a decision is made, the submitting guardian can tap "Withdraw excuse" and confirm; the absence returns to "Unexcused" for both guardians, the excuse leaves Ms. Latifa's queue, the withdrawal is logged, and a new excuse can be sent while the window is open. (REQ-008)
+- AC-U1: Tapping "Send excuse" without a reason moves focus to "Reason" and shows "Choose a reason"; with "Other", the note needs at least 20 characters and "Send excuse" stays disabled until it is met; a screen reader announces each error and nothing is sent.
 - AC-U2: Picking a 9 MB video shows "Attach a PDF, JPG or PNG up to 5 MB"; the file is not attached and the reason and note already entered are kept.
 - AC-U3: When the phone is offline, tapping "Send excuse" saves a draft on the device, shows "Waiting for connection · will send automatically" and keeps the status "Unexcused"; when the connection returns the excuse is sent, recorded with the actual send time and the status becomes "Excuse submitted". (REQ-008)
 - AC-U4: When Khalid has already sent an excuse for the absence, Noura sees "Khalid sent an excuse for this absence on Sun 29 Nov at 10:05 · Status: Excuse submitted" with "View excuse" and no new form.
@@ -110,20 +110,18 @@ Parent / guardian
 | Attachment name and size | Text, e.g. "medical-report-25-nov.pdf · 420 KB" | Conditional (when an attachment is added) |
 | Submitter | Guardian user reference | Read-only |
 | Submitted at | Timestamp (actual send time, also after an offline draft) | Read-only |
-| Absence status | Enum: Unexcused, Excuse submitted, Excused, Rejected | Read-only |
+| Absence status | Enum: Unexcused, Excuse submitted, Excused, Rejected (withdrawing returns to Unexcused) | Read-only |
 | Send state | Enum: Draft (offline), Sending, Sent | Read-only |
 | Receiving school | Text (child's school), e.g. Al-Yasmeen Primary School for Girls | Read-only |
 
 **Open Questions**
 
-- Q1: Is a 3-school-day excuse window right, and does Noor or Tawakkalna already offer e-excuses that this must align with? (V-01, V-03; D-05)
-- Q2: Can a guardian withdraw or edit an excuse while it is still "Excuse submitted"? Not in the pilot scope as written.
-- Q3: Does an absence covering only some periods (e.g. "Periods 1–2") need a different reason list, such as "Late arrival"?
+- Q1: Resolved as assumption → DEC-60 (verify V-03): 3 school days, configurable per school; no hand-off to Noor or Tawakkalna in the pilot.
 
 **Data Gaps**
 
-- DG-1: The Noor absence payload (absence ID, date, period list, sync time) and the write-back of the excuse status are mocked; the real contract is unknown.
-- DG-2: Storage location and encryption for excuse attachments, and the purge job contract for the 90-day retention (D-22, MUD-RET-01).
+- DG-1: The Noor absence payload and write-back of the excuse status. Working assumption: the mock returns absence ID, date, period list and sync time; the excuse status is not written back to Noor in the pilot (OVR-ABS-01 DG-1).
+- DG-2: Storage and encryption for excuse attachments and the purge job contract. Working assumption: encrypted storage held in the Kingdom, readable only through the console viewer; the nightly retention job deletes files 90 days after the decision (D-22, MUD-RET-01).
 
 ---
 
@@ -133,7 +131,7 @@ Parent / guardian
 As a guardian, I can tell the school in advance that my child will be absent on a future day so that the teachers know before the day and the absence is excused without my filling in a second form.
 
 **Description**  
-From the child's summary (OVR-CHILD-01), a linked guardian taps "Notify the school of a future absence", picks a future school day, "All day" or a period range, a reason category and a note, and sends. Past dates, today and non-school days are refused. The notice shows on the child's absence list as "Planned absence · Wed 2 Dec · Notice sent" and on the roster of every teacher who teaches the child that day, labelled "Planned absence (parent notice)".
+From the child's summary (OVR-CHILD-01), a linked guardian taps "Notify the school of a future absence", picks one school day or a range of up to 5 consecutive school days, starting no more than 30 days ahead (DEC-70), "All day" or a period range, a reason category and a note, and sends. Past dates and non-school days are refused; today is accepted only before 07:00, when school starts, for a child who woke up ill (DEC-72). Each day of the notice shows on the child's absence list as "Planned absence · Wed 2 Dec · Notice sent" and on the roster of every teacher who teaches the child that day, labelled "Planned absence (parent notice)" with the periods only: teachers never see the reason category, the note or any attachment (DEC-73). The sender or the other guardian can cancel a notice day until 07:00 on that day; rosters update at once (DEC-71).
 
 When Noor records the absence on that day, the system links it to the notice and places it in the wakeela's "Excuses" queue as an excuse with the notice's reason and note, so the guardian doesn't re-enter it (ABS-REVIEW-01). One notice is allowed per child per day. Caregivers cannot send notices. The same offline draft behaviour as ABS-EXCUSE-01 applies.
 
@@ -149,11 +147,11 @@ Parent / guardian, Teacher (roster view)
 **Steps**
 
 1. Noura taps "Notify the school of a future absence" on Lama's summary.
-2. System opens the notice form with a date picker that allows only future school days, the choice "All day" or "From period – to period", the reason chips and the "Note" field.
+2. System opens the notice form with a date picker that allows future school days up to 30 days ahead (and today before 07:00), an optional "to" date for up to 5 school days, the choice "All day" or "From period – to period", the reason chips and the "Note" field.
 3. Noura picks Wed 2 Dec 2026, "All day", reason "Medical appointment", types "Dental surgery at 09:00" and taps "Send notice".
 4. System validates the date, stores the notice with Noura as sender and the time, shows "Planned absence · Wed 2 Dec · Notice sent" on Lama's absence list for Noura and Khalid, and shows "Notice sent to Al-Yasmeen Primary School for Girls".
 5. Ms. Hessa opens her class 5/2 roster for Wed 2 Dec.
-6. System shows Lama with the label "Planned absence (parent notice)", the periods and the reason category, without the note.
+6. System shows Lama with the label "Planned absence (parent notice)", and the periods, without the reason category or the note.
 7. On Wed 2 Dec Noor records Lama absent for Periods 1–7.
 8. System links the absence to the notice, sets the absence status to "Excuse submitted" and places it in Ms. Latifa's "Excuses" queue with the notice's reason and note and the tag "From advance notice".
 
@@ -167,12 +165,13 @@ Parent / guardian, Teacher (roster view)
 
 - AC-H1: After Noura sends a notice for Wed 2 Dec, Ms. Hessa's roster for Wed 2 Dec 2026 shows Lama with "Planned absence (parent notice)". (REQ-010)
 - AC-H2: A notice for "Periods 3–4" appears only on the rosters of the teachers of periods 3 and 4 that day. (REQ-010)
-- AC-H3: Lama's absence list shows "Planned absence · Wed 2 Dec · Notice sent" for both Noura and Khalid.
+- AC-H3: Lama's absence list shows "Planned absence · Wed 2 Dec · Notice sent" for both Noura and Khalid; a notice for Wed 2 – Thu 3 Dec shows one row per school day.
 - AC-H4: When Noor records Lama absent on Wed 2 Dec, the absence shows "Excuse submitted" and appears in Ms. Latifa's queue with the notice's reason and note, without Noura entering anything.
-- AC-U1: Choosing Thu 26 Nov 2026 (past) or today is refused with "Choose a future school day" and nothing is sent.
-- AC-U2: Choosing a Friday, a Saturday or a holiday in the school calendar is refused with "No school on this day".
+- AC-H5: Noura taps "Cancel notice" on the Wed 2 Dec row before 07:00 that day; the row disappears for both guardians and the label disappears from the teachers' rosters; after 07:00 the action is not offered.
+- AC-U1: Choosing a past date, today after 07:00, or a date more than 30 days ahead is refused with "Choose a school day from today (before 07:00) up to 30 days ahead" and nothing is sent; at 06:40 a notice for today is accepted.
+- AC-U2: Choosing a Friday, a Saturday or a holiday in the school calendar is refused with "No school on this day"; a range longer than 5 school days is refused with "A notice can cover up to 5 school days".
 - AC-U3: A second notice for the same child and day shows "A notice for Wed 2 Dec was already sent by Noura" and no new form.
-- AC-U4: The teacher's roster never shows the guardian's note or any attachment; only the label, periods and reason category.
+- AC-U4: The teacher's roster never shows the reason category, the guardian's note or any attachment; only the label and the periods.
 - AC-U5: Sara (caregiver) sees no "Notify the school of a future absence" action, and a notice sent from her session is refused and logged.
 
 **User Story ID:** ABS-NOTICE-01  
@@ -185,26 +184,24 @@ Parent / guardian, Teacher (roster view)
 | Field Name | Type / Allowed Values | Mandatory |
 |---|---|---|
 | Child name | Text | Read-only |
-| Planned date | Date; future school day only | Yes |
+| Planned date | Date, or date range of up to 5 consecutive school days; from today (before 07:00) to 30 days ahead | Yes |
 | Periods | Enum: All day / Period range (from 1–7, to 1–7, from ≤ to) | Yes |
 | Reason category | Enum: Illness, Medical appointment, Family emergency, Bereavement, Official travel, Other | Yes |
 | Note | Text, 1–300 characters; at least 20 when reason is Other | Yes |
 | Sender | Guardian user reference | Read-only |
 | Sent at | Timestamp | Read-only |
-| Notice status | Enum: Notice sent, Linked to absence, Not used (child attended) | Read-only |
-| Roster label | Text "Planned absence (parent notice)" with periods and reason category | Read-only |
+| Notice status | Enum: Notice sent, Cancelled, Linked to absence, Not used (child attended) | Read-only |
+| Roster label | Text "Planned absence (parent notice)" with periods only (no reason, note or attachment) | Read-only |
 | Linked absence | Reference to Noor absence record | Conditional (when Noor records the absence) |
 
 **Open Questions**
 
-- Q1: How far ahead can a notice be sent, and can one notice cover several consecutive days (e.g. official travel)? The spec assumes a single day.
-- Q2: Can a guardian cancel a notice before the day? Not specified in UC-03.
-- Q3: Should a same-day notice sent before 07:00 be allowed (e.g. a child who woke up ill)? The spec refuses today and routes that case to ABS-EXCUSE-01 after the absence is recorded.
+—
 
 **Data Gaps**
 
-- DG-1: How the notice is matched to a Noor absence record (by child, date and periods) and what happens when Noor records only some of the noticed periods.
-- DG-2: The teacher roster source (timetable per period) that decides which teachers see the notice.
+- DG-1: How the notice is matched to a Noor absence record. Working assumption: matched by child and date; the excuse covers whichever periods Noor records that day; if Noor records none, the notice day becomes "Not used (child attended)".
+- DG-2: The teacher roster source. Working assumption: the Noor mock timetable lists the teacher per period per day (OVR-CAL-01 DG-1).
 
 ---
 
@@ -216,7 +213,7 @@ As the wakeela shuoon al-tullab, I can accept or reject each excuse in one queue
 **Description**  
 The wakeela role (REQ-038) is the default approver for excuses and early-leave requests. Ms. Latifa's console has an "Excuses" queue (oldest first) and a "Today's pickups" queue (PCK-REQUEST-01). Each excuse shows the child, class, absence date and periods, reason, note, submitter, submission time and attachment. Accepting sets the absence to "Excused"; rejecting requires a reason. Every linked guardian without a 'no contact' flag is notified of the decision, and a rejected absence shows the reason in full with "Message the school" as the only follow-up (no appeal in the pilot, D-24).
 
-The mudira can open any excuse and tap "Override decision"; the new decision needs a reason, and the override is logged with actor, time, previous decision and reason. Attachments can be opened only by the wakeela and the mudira of that school, and each opening is logged. Excuses pending over 1 school day appear on the mudira's exceptions dashboard (MUD-DASH-01). If the school has no wakeel user, excuses route to the mudira's queue.
+The mudira can open any excuse and tap "Override decision"; the new decision needs a reason, and the override is logged with actor, time, previous decision and reason. Attachments can be opened only by the wakeela and the mudira of that school, and each opening is logged. Excuses pending over 1 school day appear on the mudira's exceptions dashboard (MUD-DASH-01). If the school has no wakeel user, excuses route to the mudira's queue. A saved decision is final for the wakeela; any later change is a mudira override with a reason (DEC-74). "Message the school" on a rejected excuse opens a new thread with student affairs (the wakeela) with the topic pre-filled, e.g. "Absence Wed 25 Nov" (DEC-31).
 
 **Roles**  
 Wakeela shuoon al-tullab, Mudira, Parent / guardian (notified)
@@ -248,7 +245,7 @@ Wakeela shuoon al-tullab, Mudira, Parent / guardian (notified)
 - AC-H1: A newly submitted excuse lands in Ms. Latifa's "Excuses" queue and a new pickup request lands in her "Today's pickups" queue; neither lands in Ms. Nouf's decision queue. (REQ-038)
 - AC-H2: Accepting an excuse sets the absence to "Excused" and Noura and Khalid each receive "Lama's absence on Wed 25 Nov has been excused." (REQ-009)
 - AC-H3: Rejecting with the reason "The report is dated 20 Nov and does not cover 25 Nov." sets the status "Rejected"; both guardians see the full reason and only the action "Message the school", with no appeal action. (REQ-009)
-- AC-H4: Ms. Nouf overriding a rejection to "Excused" with the reason "Clinic confirmed the visit date by phone on 1 Dec" sets the status "Excused", logs actor, time, previous decision "Rejected" and reason, notifies both guardians and shows the override to Ms. Latifa on the excuse. (REQ-009, REQ-038)
+- AC-H4: Ms. Nouf overriding a rejection to "Excused" with the reason "Clinic confirmed the visit date by phone on 1 Dec" sets the status "Excused", logs actor, time, previous decision "Rejected" and reason, notifies both guardians and shows the override to Ms. Latifa on the excuse; Ms. Latifa has no control to change a decision she has saved. (REQ-009, REQ-038)
 - AC-H5: An excuse with no decision after 1 school day appears on Ms. Nouf's exceptions dashboard as "Excuse pending over 1 school day" with Ms. Latifa as owner; the guardian still sees "Excuse submitted".
 - AC-U1: Tapping "Reject" without a reason keeps the decision unsaved and shows "A reason is required". (REQ-009)
 - AC-U2: Tapping "Override decision" without a reason keeps the previous decision and shows "A reason is required". (REQ-038)
@@ -283,14 +280,12 @@ Wakeela shuoon al-tullab, Mudira, Parent / guardian (notified)
 
 **Open Questions**
 
-- Q1: Is the wakeel shuoon al-tullab the role that approves excuses and early leave in government schools, or do admin staff do it on the wakeel's behalf? (V-01)
-- Q2: Can the wakeela reverse her own decision, or must every change after a decision go through a mudira override?
-- Q3: Where does "Message the school" route a rejected-excuse question: to the wakeela's thread for the child (assumed, topic pre-filled "Absence Wed 25 Nov") or to the class teacher? (MSG-THREAD-01)
+- Q1: Resolved as assumption → DEC-59 (verify V-01): the wakeel role decides excuses and early leave; staff acting for her use an account with the WKL role.
 
 **Data Gaps**
 
-- DG-1: Whether and how the decision is written back to Noor so the official absence record changes (the spec assumes it appears after the next Noor sync, D-25).
-- DG-2: Format of audit entries for attachment reads and overrides consumed by MUD-AUDIT-01.
+- DG-1: Whether the decision is written back to Noor. Working assumption: not in the pilot; the excuse status is mastered here (OVR-ABS-01 DG-1), and D-25 applies only to dispute corrections.
+- DG-2: Format of audit entries for attachment reads and overrides. Working assumption: actor, role, action ("read attachment" or "override"), record reference and time, never content (MUD-AUDIT-01).
 
 ---
 

@@ -741,6 +741,8 @@
     "V-01 Wakeel approves excuses and early leave",
     "V-02 Counselor's current official title",
     "V-03 Do Noor or Tawakkalna already offer e-excuses?",
-    "V-04 Is circumstance data 'sensitive' under PDPL?"
+    "V-04 Is circumstance data 'sensitive' under PDPL?",
+    "V-05 Does the Noor guardian record list mothers who are not the registered guardian? (DEC-62)",
+    "V-06 Does Noor carry teacher comments on grades? (DEC-65)"
   ]
 }

@@ -4,8 +4,8 @@ Feature: Raise a concern and manage a counseling case
   while counseling details stay with the murshida.
 
   Background:
-    Given Ms. Hessa is signed in as teacher of class "5-B" at "Al-Yasmeen Primary School for Girls"
-    And Lama is enrolled in class "5-B"
+    Given Ms. Hessa is signed in as teacher of class "5/2" at "Al-Yasmeen Primary School for Girls"
+    And Lama is enrolled in class "5/2"
     And Noura and Khalid are linked guardians of Lama with no restriction flag
     And Ms. Maha is the murshida of "Al-Yasmeen Primary School for Girls"
 

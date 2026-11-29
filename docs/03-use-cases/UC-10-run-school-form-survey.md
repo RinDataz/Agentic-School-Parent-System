@@ -4,8 +4,8 @@
 | Primary actor | Ms. Hessa (TCH, Grade 5 teacher, Al-Yasmeen Primary School for Girls) |
 | Supporting actors | Noura (PAR, primary guardian of Lama); Khalid (PAR, co-guardian); Ms. Latifa (WKL, approver for multi-class forms); Ms. Nouf (MUD, approver and override); Ms. Maha (MUR, may also create forms); Sara (CG, cannot submit forms) |
 | Level | User goal |
-| Trigger | Ms. Hessa needs written parent permission and details for the Grade 5-B science museum trip on Tuesday 15 Dec 2026. |
-| Preconditions | 1. Ms. Hessa is signed in with the TCH role and is assigned to class 5-B (25 students). 2. Each 5-B student has at least one linked guardian. 3. Noura and Khalid are linked guardians of Lama with no restriction flag. |
+| Trigger | Ms. Hessa needs written parent permission and details for the Class 5/2 science museum trip on Tuesday 15 Dec 2026. |
+| Preconditions | 1. Ms. Hessa is signed in with the TCH role and is assigned to class 5/2 (25 students). 2. Each 5/2 student has at least one linked guardian. 3. Noura and Khalid are linked guardians of Lama with no restriction flag. |
 | Success guarantee | The form is published to the targeted parents only (immediately for one class, after wakeel or mudir approval for more than one class); each submission shows "Submitted" to the guardians and counts toward completion; staff see a live "X of Y" rate and the non-responder list; a reminder reaches only non-responders. |
 | Covers | REQ-019, REQ-020, REQ-021 |
 
@@ -17,10 +17,10 @@
 - **Families:** want file uploads requested only with a reason, and no data collected beyond what the form needs.
 
 ## Main success scenario
-1. Sunday 06 Dec 2026, 10:00. Ms. Hessa opens **Forms › New form** in the teacher console and enters the title "Science museum trip – permission (5-B)".
+1. Sunday 06 Dec 2026, 10:00. Ms. Hessa opens **Forms › New form** in the teacher console and enters the title "Science museum trip – permission (5/2)".
 2. The system offers field types short text, choice, yes/no and date, and the targets the teacher may use: her own classes only.
-3. Ms. Hessa adds the fields "Do you allow your daughter to join the trip on 15 Dec 2026?" (yes/no, required), "Pickup arrangement on return" (choice: School bus / Guardian pickup at 13:30, required) and "Allergies or medical notes" (short text, optional, maximum 200 characters), sets target **Class 5-B** and deadline **Thursday 10 Dec 2026 12:00**, and taps **Publish**.
-4. The system validates that the target is a single class, publishes the form immediately with status **Open**, and sends an Action notification to the guardians of all 25 students in 5-B. It shows the tracker "0 of 25 submitted".
+3. Ms. Hessa adds the fields "Do you allow your daughter to join the trip on 15 Dec 2026?" (yes/no, required), "Pickup arrangement on return" (choice: School bus / Guardian pickup at 13:30, required) and "Allergies or medical notes" (short text, optional, maximum 200 characters), sets target **Class 5/2** and deadline **Thursday 10 Dec 2026 12:00**, and taps **Publish**.
+4. The system validates that the target is a single class, publishes the form immediately with status **Open**, and sends an Action notification to the guardians of all 25 students in 5/2. It shows the tracker "0 of 25 submitted".
 5. 20:30 the same day, Noura opens the form from Lama's home inbox, answers "Yes", "Guardian pickup at 13:30" and "No allergies", and taps **Submit**.
 6. The system stores the response for Lama, shows Noura "Submitted · 06 Dec 2026 20:31", marks the item done in Khalid's app as "Submitted by Noura", and updates Ms. Hessa's tracker.
 7. Tuesday 08 Dec 2026, 08:00. Ms. Hessa opens the tracker.
@@ -30,7 +30,7 @@
 11. Thursday 10 Dec 2026, 12:00. The system closes the form, shows the final rate (e.g. "24 of 25 submitted"), and lists the one non-returned form as an exception for Ms. Hessa and on the mudir dashboard (see UC-11).
 
 ## Extensions
-- 2a. *Ms. Hessa tries to target class 5-C, which she does not teach:* the class is not offered; a direct API request is refused with "You can target only your own classes".
+- 2a. *Ms. Hessa tries to target class 5/3, which she does not teach:* the class is not offered; a direct API request is refused with "You can target only your own classes".
 - 3a. *Ms. Hessa adds a file-upload field without a purpose:* **Publish** stays disabled with "State why you need this file". She enters "Copy of medical card for the trip first-aid kit" and the field becomes valid; parents see the purpose beside the field.
 - 3b. *The deadline is in the past or before the publish time:* the system rejects it with "Deadline must be after now".
 - 4a. *The form targets more than one class (Grade 5, 3 classes, 75 students; or the whole school):* the system sets status **Pending approval**, sends nothing to parents, and puts the form in Ms. Latifa's and Ms. Nouf's approval queues. Ms. Latifa approves at 11:15; the system publishes it and notifies the targeted parents. If she rejects it, she must give a reason (e.g. "Duplicate of the school-wide trip notice"), the form returns to Ms. Hessa as **Rejected** with that reason, and no parent is notified.
@@ -41,7 +41,7 @@
 - 5c. *Noura edits her answer before the deadline:* she taps **Edit response**, changes "Guardian pickup" to "School bus", resubmits, and the system keeps "Submitted" with the new time; the tracker count does not change.
 - 6a. *Khalid opens the form after Noura submitted:* he sees her answers read-only with "Submitted by Noura · 06 Dec 2026 20:31"; one submission per student counts.
 - 6b. *Sara (CG) opens Lama's items:* forms are not part of the 'pickup' or 'view' delegation scopes, so the form is not shown.
-- 6c. *A guardian of a 5-B student has a "no contact" restriction flag:* that guardian receives neither the form nor reminders; the student still counts in Y and the other guardian receives it.
+- 6c. *A guardian of a 5/2 student has a "no contact" restriction flag:* that guardian receives neither the form nor reminders; the student still counts in Y and the other guardian receives it.
 - 9a. *Ms. Hessa taps Remind again within 24 hours:* the button is disabled with "Next reminder available 09 Dec 08:01".
 - 9b. *All 25 have submitted:* the reminder button is hidden and the tracker shows "25 of 25 · complete".
 

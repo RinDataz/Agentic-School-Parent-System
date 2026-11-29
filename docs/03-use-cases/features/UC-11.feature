@@ -11,7 +11,7 @@ Feature: Oversee the school from the mudir console
   Scenario: The exceptions dashboard shows owned exceptions and no per-parent metrics
     Given 4 excuses have been pending for more than 1 school day in Ms. Latifa's queue
     And case "C-2026-0117" owned by Ms. Maha has had no update for 7 days
-    And the form "Science museum trip – permission (5-B)" closed with 1 of 25 not returned
+    And the form "Science museum trip – permission (5/2)" closed with 1 of 25 not returned
     When Ms. Nouf opens "Exceptions" on "13 Dec 2026 10:00"
     Then she sees the lists "Chronic absentees", "Excuses pending over 1 school day", "Staff replies past expected time", "Overdue counseling cases", "Forms not returned before deadline" and "Today's pickups"
     And "Excuses pending over 1 school day" shows 4 items linked to owner Ms. Latifa
@@ -29,10 +29,10 @@ Feature: Oversee the school from the mudir console
 
   @REQ-031 @REQ-034 @REQ-017
   Scenario: A removed staff member is refused and the role change is logged
-    Given account "T-0417" holds the teacher role for class "5-B"
+    Given account "T-0417" holds the teacher role for class "5/2"
     When Ms. Nouf removes the teacher role from "T-0417" at "13 Dec 2026 10:10"
     Then the audit log contains a role-change entry with actor "Ms. Nouf" and time "13 Dec 2026 10:10"
-    When "T-0417" requests class "5-B" at "13 Dec 2026 10:30"
+    When "T-0417" requests class "5/2" at "13 Dec 2026 10:30"
     Then the request is refused with "Access ended"
 
   @REQ-031
@@ -50,9 +50,9 @@ Feature: Oversee the school from the mudir console
 
     Examples:
       | user       | role | resource                                  | message                                          |
-      | Noura      | PAR  | grades of a student who is not her child  | "Not available"                                  |
+      | Noura      | PAR  | grades of a student who is not her child  | "You don't have access to this child."           |
       | Sara       | CG   | Lama's grades under a 'pickup' delegation | "Outside your delegated access"                  |
-      | Ms. Hessa  | TCH  | the register of class "5-C"               | "You are not assigned to this class"             |
+      | Ms. Hessa  | TCH  | the register of class "5/3"               | "You are not assigned to this class"             |
       | Umm Saad   | GATE | Lama's messages                           | "The gate sees pass data only"                   |
       | Ms. Latifa | WKL  | case "C-2026-0117" notes                  | "The wakeel role cannot see counseling details"  |
       | Ms. Nouf   | MUD  | declaration "D-2026-0042"                 | "Circumstance details are restricted to the murshida" |

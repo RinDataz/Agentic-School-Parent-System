@@ -52,14 +52,18 @@ async function upsert(label, fields) {
   return created.key;
 }
 
-// Guard: the target project must support Epics and Stories (a Jira Software project).
+// Resolve issue types from the project: Epic is required; Story preferred, then Task or Feature.
+let STORY_TYPE = 'Story';
 if (!DRY) {
   const proj = await jira('GET', `/rest/api/3/project/${JIRA_PROJECT}`);
   const types = (proj.issueTypes ?? []).map((t) => t.name);
-  if (!types.includes('Epic') || !types.includes('Story')) {
-    console.log(`::warning::Project ${JIRA_PROJECT} has issue types [${types.join(', ')}], not Epic and Story. Skipping sync. Use a Jira Software (Scrum) project.`);
+  STORY_TYPE = ['Story', 'Task', 'Feature'].find((t) => types.includes(t));
+  if (!types.includes('Epic') || !STORY_TYPE) {
+    console.log(`::warning::Project ${JIRA_PROJECT} (${proj.projectTypeKey}) has issue types [${types.join(', ')}]. ` +
+      'A Jira Software project (Scrum or Kanban) is needed for epics and stories. Skipping sync.');
     process.exit(0);
   }
+  console.log(`Project ${JIRA_PROJECT}: epics + ${STORY_TYPE} issues`);
 }
 
 // Story specs (house template) are the backlog source. Each spec file is one epic.
@@ -78,7 +82,7 @@ for (const spec of specs) {
   for (const s of spec.stories) {
     nStories++;
     await upsert(s.id, {
-      project: { key: JIRA_PROJECT }, issuetype: { name: 'Story' }, summary: `[${s.id}] ${s.title}`,
+      project: { key: JIRA_PROJECT }, issuetype: { name: STORY_TYPE }, summary: `[${s.id}] ${s.title}`,
       parent: DRY ? undefined : { key: epicKey },
       priority: { name: PRIORITY[s.priority] ?? 'Medium' },
       labels: [s.id, ...s.covers, `moscow-${s.priority.toLowerCase()}`, 'requirements-as-code'],

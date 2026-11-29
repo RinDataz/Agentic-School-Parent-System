@@ -46,7 +46,7 @@ Feature: Declare a special circumstance confidentially
   @REQ-023
   Scenario: A teacher without an enabled flag sees nothing
     Given Ms. Maha has not enabled the 'needs care' flag for Lama for any teacher
-    When Ms. Hessa opens the class "5-B" list
+    When Ms. Hessa opens the class "5/2" list
     Then no 'needs care' marker is shown beside Lama
     When Ms. Hessa requests the URL of "D-2026-0042"
     Then she sees "Restricted to the murshida"

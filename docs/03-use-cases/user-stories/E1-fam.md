@@ -6,9 +6,9 @@
 |---|---|
 | Target release | Pilot |
 | Epic | **Access & Family** (E1) |
-| Document status | DRAFT · Gate 3 review |
+| Document status | Reviewed · decisions DEC-26–DEC-91 applied |
 | Product Owner | Rinad Almjishai |
-| Product Reviewer | — |
+| Product Reviewer | Review Board |
 | Product Designer | — |
 
 ## Purpose
@@ -49,7 +49,7 @@ As a parent / guardian, I can sign in once with the simulated national single si
 **Description**  
 On first use the app opens in Arabic, right to left, with an "English" switch and a single "Sign in with the national single sign-on (simulation)" button. After the simulated sign-on returns a verified identity, the privacy notice "How we use your family's data" (version 1.0) is shown before any child data is requested; it can only be acknowledged after scrolling to the end. Optional consent-based purposes ("Receive school surveys in the app", "Share anonymous usage data to improve the app") are separate switches, all off by default, never a single "accept all". Each acknowledgement and consent choice is stored with time, notice version and guardian ID, and any consent can be withdrawn later in Settings > Privacy.
 
-Children are linked only from the guardian record held in Noor (mocked); a parent can never claim a child. Every child found is shown as a card with name, grade, school and "Source: Noor · synced HH:MM". A child missing from the record can only be requested from the school ("Missing a child?"), which the school's wakeel checks against the guardian record. A person who is not in the guardian record for any child (for example Sara, who may later be a caregiver through FAM-DELEG-01) sees "You are not listed as a guardian. A guardian can give you access to a child from the household screen." and no child data. The flow ends with the text-size choice (Standard or Larger / easy mode) and the home screen (OVR-HOME-01).
+Children are linked only from the guardian record held in Noor (mocked); a parent can never claim a child. Every child found is shown as a card with name, grade, school and "Source: Noor · synced HH:MM". A child missing from the record can only be requested from the school ("Missing a child?"), which the school's wakeel checks against the guardian record and answers within 1 school day (DEC-62); because the guardian record may not list every mother, this route is designed and tested as a main path, not an edge case. A person who is not in the guardian record for any child (for example Sara, who may later be a caregiver through FAM-DELEG-01) sees "You are not listed as a guardian. A guardian can give you access to a child from the household screen." and no child data. The flow ends with the text-size choice (Standard or Larger / easy mode) and the home screen (OVR-HOME-01).
 
 **Roles**  
 Parent / guardian, Wakeel shuoon al-tullab (handles link requests)
@@ -120,13 +120,13 @@ Parent / guardian, Wakeel shuoon al-tullab (handles link requests)
 
 **Open Questions**
 
-- Q1: Does the Noor guardian record list mothers who are not the registered wali al-amr? If not, many mothers will reach the "no child found" state and the link-request route becomes the main path (reviewer finding PAR-01).
-- Q2: Is "Share anonymous usage data" a consent-based purpose, or can it rest on another lawful basis under PDPL? To confirm with the privacy review alongside V-04.
+- Q1: Resolved as assumption → DEC-62 (verify V-05): the guardian record may not list every mother; "Missing a child?" is built as a main path.
+- Q2: Resolved as assumption → DEC-56 (verify V-04): usage data stays an opt-in consent purpose, off by default.
 
 **Data Gaps**
 
-- DG-1: Mock Noor guardian-record contract: child ID, guardian national ID, relationship, guardian mobile number, school ID and sync time per record.
-- DG-2: Simulated single sign-on assertion: which attributes are returned (name, national ID, date of birth, verified mobile) and in what format.
+- DG-1: Mock Noor guardian-record contract: child ID, guardian national ID, relationship, guardian mobile number, school ID and sync time per record. Working assumption: one record per child–guardian pair with exactly these fields; the mock data supplies them.
+- DG-2: Simulated single sign-on assertion: which attributes are returned (name, national ID, date of birth, verified mobile) and in what format. Working assumption: all four attributes are returned in one signed assertion; the prototype uses name, national ID, date of birth and verified mobile and nothing else.
 
 ---
 
@@ -138,10 +138,10 @@ As a co-guardian, I can join with my own sign-in and be linked to the same child
 **Description**  
 A second (or further) guardian is never added by another parent. When Khalid signs in with his own national ID (via FAM-ONBOARD-01), the system matches him to every child the guardian record lists for him and links him under his own account, with his own notification settings. Message threads per child are shared by default (D-01 option A): every school message in a child's thread reaches every linked guardian without a 'no contact' flag, and staff see a read time per guardian. Only the murshida may address a counseling message to one guardian (MSG-THREAD-01). The household screen shows each guardian per child with relationship and join status, and offers "Remind Khalid" while he has not joined.
 
-The guardian and custody record per child also holds school-entered restriction flags ('no contact', 'no pickup'), maintained by the wakeela in the custody-record panel. A flagged guardian stays linked but the flag is enforced in messaging, escalation, delegation and pickup. Flag reasons, and the fact that a flag exists, are never shown to the flagged guardian or to the other guardian; a refused action reads "Not available for this child. Contact the school." and is logged.
+The guardian and custody record per child also holds school-entered restriction flags ('no contact', 'no pickup'), maintained by the wakeela or the mudira in the custody-record panel. A flagged guardian stays linked but the flag is enforced in messaging, escalation, delegation and pickup. Flag reasons, and the fact that a flag exists, are never shown to the flagged guardian or to the other guardian; a refused action reads "Not available for this child. Contact the school." and is logged. All linked guardians without a restriction flag hold equal rights: each can excuse, dispute, delegate, revoke, book, answer forms and meeting requests; "primary" only marks who joined first (DEC-42). The one exception is a confidential declaration, which only its submitter can edit or withdraw (D-17). Restriction flags are set or cleared by the wakeela or the mudira, always with a reason note that guardians never see (DEC-43).
 
 **Roles**  
-Parent / guardian (co-guardian), Parent / guardian (primary guardian), Wakeel shuoon al-tullab, Teacher
+Parent / guardian (co-guardian), Parent / guardian (primary guardian), Wakeel shuoon al-tullab or mudira (restriction flags), Teacher
 
 **Preconditions**
 
@@ -172,7 +172,7 @@ Parent / guardian (co-guardian), Parent / guardian (primary guardian), Wakeel sh
 - AC-H2: The household screen lists each linked guardian per child with relationship and join status, and the status changes from "not joined yet" to "Joined" as soon as the co-guardian completes onboarding.
 - AC-H3: When a teacher sends a message in a child's thread, both the mother and the father see it in the same thread, and the teacher sees two separate read times (e.g. "Noura 10:05" and "Khalid 13:20"). (REQ-036)
 - AC-H4: Until the co-guardian joins, staff see his read status as "Not joined", and the household screen offers "Remind Khalid", which sends one SMS invitation to the mobile number in the guardian record; after use the button is disabled for 7 days and shows the date it becomes available again.
-- AC-H5: In the custody-record panel the wakeela can set or clear a 'no contact' or 'no pickup' flag per guardian per child; each change is logged with actor, flag, child and time, and takes effect on that guardian's next request. (REQ-042)
+- AC-H5: In the custody-record panel the wakeela or the mudira can set or clear a 'no contact' or 'no pickup' flag per guardian per child; "Save" stays disabled until a reason note is entered; each change is logged with actor, flag, child, note and time, and takes effect on that guardian's next request. (REQ-042)
 - AC-U1: A guardian flagged 'no pickup' for a child sees no pickup action for that child and cannot be named as collector on a pass; a pickup request for that child sent directly to the server is refused and the attempt is logged with guardian, child and time. (REQ-042)
 - AC-U2: A guardian flagged 'no contact' for a child stays linked but receives no school messages, escalations or delegation notifications for that child; each skipped send is logged as "Notification skipped: restriction". (REQ-042)
 - AC-U3: No screen shown to the flagged guardian or to the other guardian reveals that a flag exists or why; any action the flag blocks shows "Not available for this child. Contact the school." (REQ-042)
@@ -195,18 +195,17 @@ Parent / guardian (co-guardian), Parent / guardian (primary guardian), Wakeel sh
 | Per-guardian message status (staff view) | Enum per guardian: Not joined / Sent / Delivered HH:MM / Read HH:MM | Read-only |
 | Notification settings | Per-guardian settings object (see MSG-NOTIF-01) | Yes (defaults applied at linking) |
 | Restriction flag (wakeela panel only) | Enum per guardian per child: None / No contact / No pickup / Both | Yes (default None) |
-| Flag note (wakeela panel only) | Text up to 300 characters; never shown to guardians | No |
+| Flag note (wakeela panel only) | Text 10–300 characters; never shown to guardians | Yes (on every set or clear) |
 | Flag set by / set at | Staff user and date-time | Read-only |
 
 **Open Questions**
 
-- Q1: Do the primary guardian and the co-guardian hold equal rights (excuse, dispute, delegate, revoke)? The use cases treat every unrestricted guardian equally; the parent review (PAR-01) asked for the split to be defined. This story assumes equal rights.
-- Q2: Who may enter or clear restriction flags: the wakeela only, or also the mudira? UC-05 says "wakeel or mudir"; confirm whether a mudira change needs a reason.
+—
 
 **Data Gaps**
 
-- DG-1: Whether the real guardian record carries custody restrictions at all, or whether they exist only as school-entered flags in this system (assumed: school-entered only).
-- DG-2: Source of the guardian mobile number used for the "Remind" SMS (guardian record vs. the simulated single sign-on).
+- DG-1: Whether the real guardian record carries custody restrictions at all, or whether they exist only as school-entered flags in this system. Working assumption: school-entered only, held in this system (DEC-43).
+- DG-2: Source of the guardian mobile number used for the "Remind" SMS. Working assumption: the mobile number in the guardian record; the simulated single sign-on's verified mobile is used only to match caregivers (FAM-DELEG-01).
 
 ---
 
@@ -218,7 +217,7 @@ As a parent / guardian, I can give a verified adult caregiver a time-limited 'pi
 **Description**  
 From a child's card the guardian taps "Add a caregiver" and fills a three-part form: child (pre-selected), permission and time window. "Pickup" lets the caregiver request pickups and be the named collector, plus the view scope; "View" covers attendance, timetable and pickup status only. Grades, messages, forms, announcements and counseling updates are never visible to a caregiver (REQ-034, D-20). The window must start in the future, end after it starts and last at most 7 days (D-08); a "Today 07:00–14:00" preset is offered. The guardian enters the caregiver's mobile number and an invitation link is sent, valid for 24 hours or until the window ends, whichever is earlier (D-08).
 
-The caregiver signs in through the simulated national single sign-on. The delegation becomes "Active" only if the identity is verified, the caregiver is 18 or over on the first day of the window, the verified mobile matches the invited number, and the custody record carries no 'no contact' or 'no pickup' flag on that person for the child. A guardian flagged 'no pickup' can only grant "View". Selecting several children creates one delegation per child, each with its own custody check, audit entry and revoke control. Each grant notifies every other linked guardian without a 'no contact' flag. Grant, acceptance, refusal and expiry are written to the audit log (MUD-AUDIT-01). Easy mode shows the form as one screen with a "Pickup today" preset.
+The caregiver signs in through the simulated national single sign-on. The delegation becomes "Active" only if the identity is verified, the caregiver is 18 or over on the first day of the window, the verified mobile matches the invited number, and the custody record carries no 'no contact' or 'no pickup' flag on that person for the child. A guardian flagged 'no pickup' can only grant "View". Selecting several children creates one delegation per child, each with its own custody check, audit entry and revoke control. Each grant notifies every other linked guardian without a 'no contact' flag. Grant, acceptance, refusal and expiry are written to the audit log (MUD-AUDIT-01). Easy mode shows the form as one screen with a "Pickup today" preset. Guardians are not alerted each time a caregiver views data; they are told when a caregiver requests a pickup (PCK-REQUEST-01) and when the child is handed over (PCK-GATE-01) (DEC-44). Repeating windows (e.g. every Sunday and Tuesday) are out of the pilot: a guardian sends a new invitation for each window of up to 7 days (DEC-45).
 
 **Roles**  
 Parent / guardian, Delegated caregiver, Wakeel shuoon al-tullab (receives refused-attempt items)
@@ -284,13 +283,12 @@ Parent / guardian, Delegated caregiver, Wakeel shuoon al-tullab (receives refuse
 
 **Open Questions**
 
-- Q1: Should guardians be alerted each time a caregiver acts (e.g. requests a pickup), as the parent review suggested (PAR-05)? REQ-002 does not require it; the pickup request itself notifies guardians in PCK-REQUEST-01.
-- Q2: Repeating windows (every Sunday and Tuesday) were suggested in PAR-05 but are not in REQ-002; confirm they stay out of the pilot.
+—
 
 **Data Gaps**
 
-- DG-1: The simulated single sign-on must return a date of birth and a verified mobile number for the age and number checks; the contract is not yet defined.
-- DG-2: How a person with no prior record is matched against custody flags that may be held by mobile number or national ID.
+- DG-1: The simulated single sign-on must return a date of birth and a verified mobile number for the age and number checks. Working assumption: as FAM-ONBOARD-01 DG-2.
+- DG-2: How a person with no prior record is matched against custody flags. Working assumption: school-entered flags on non-guardians are keyed by national ID; the check runs after the invitee signs in and before the delegation becomes "Active".
 
 ---
 
@@ -302,7 +300,7 @@ As a parent / guardian, I can revoke a caregiver's access to my child at any tim
 **Description**  
 Each child has a "Caregivers" screen listing every delegation with a state chip (Invited, Active, Expired, Revoked, Refused, Suspended by the school) and a red "Revoke" button on Invited and Active rows. Any linked guardian of the child without a restriction flag may revoke, including a delegation the other guardian granted. The confirmation sheet states the effect: "Sara loses access now. Any pass she holds stops working."
 
-Revocation needs a connection and is confirmed by the server before the app shows it; it takes effect within 5 seconds. The caregiver's next request for the child is refused, pending pickup requests are cancelled, and issued passes are set to "Revoked" so the gate rejects them (PCK-GATE-01). The audit log records grantor, revoker, child and time; entries cannot be edited and only the mudira can view the log (MUD-AUDIT-01). If the wakeela adds a 'no contact' or 'no pickup' flag on the caregiver mid-window, the school suspends the delegation with the same effects.
+Revocation needs a connection and is confirmed by the server before the app shows it; it takes effect within 5 seconds. The caregiver's next request for the child is refused, pending pickup requests are cancelled, and issued passes are set to "Revoked" so the gate rejects them (PCK-GATE-01). The audit log records grantor, revoker, child and time; entries cannot be edited and only the mudira can view the log (MUD-AUDIT-01). A caregiver can end her own delegation with "Leave", with the same effects as a revocation; the guardians are told (DEC-46). A window cannot be shortened in place: the guardian revokes and sends a new invitation (DEC-47). If the wakeela adds a 'no contact' or 'no pickup' flag on the caregiver mid-window, the school suspends the delegation with the same effects. Revoking a pass issued for today also raises an alert in the wakeela's console ("Pass revoked for Lama · Sara"), so the office can warn the gate if its device is offline (DEC-48).
 
 **Roles**  
 Parent / guardian, Delegated caregiver, Wakeel shuoon al-tullab (school suspension), Mudira (audit log viewer)
@@ -332,13 +330,13 @@ Parent / guardian, Delegated caregiver, Wakeel shuoon al-tullab (school suspensi
 
 - AC-H1: After the guardian confirms, the delegation state is "Revoked" within 5 seconds and the caregiver's next request for the child's data is refused; the child's card disappears from the caregiver's app. (REQ-003)
 - AC-H2: The audit log shows "delegation granted" by the grantor and "delegation revoked" by the revoker, each with caregiver, child and time; the entries cannot be edited and are visible only to the mudira. (REQ-003)
-- AC-H3: On revocation every pending pickup request by that caregiver for the child is cancelled and every pickup pass issued to them for the child is set to "Revoked", so a gate scan returns "Revoked".
+- AC-H3: On revocation every pending pickup request by that caregiver for the child is cancelled and every pickup pass issued to them for the child is set to "Revoked", so a gate scan returns "Revoked". Revoking an "Invited" delegation invalidates the invitation link; opening it afterwards shows "This invitation is no longer valid." and grants nothing.
 - AC-H4: The caregiver receives "Your access for Lama has ended" and each other linked guardian without a 'no contact' flag receives "Noura revoked Sara's caregiver access for Lama".
 - AC-H5: A guardian can revoke a delegation the other guardian granted; the audit log records grantor Noura and revoker Khalid, and Noura is notified. (REQ-003)
-- AC-H6: Revoking an "Invited" delegation invalidates the invitation link; opening it afterwards shows "This invitation is no longer valid." and grants nothing.
+- AC-H6: Sara taps "Leave" on Lama's card and confirms; the delegation becomes "Ended by caregiver" with the same effects as a revocation, the audit log records Sara as the actor, and Noura and Khalid receive "Sara ended her caregiver access for Lama". (REQ-003)
 - AC-U1: Tapping "Cancel" on the confirmation sheet leaves the delegation and any pass unchanged and writes no audit entry.
 - AC-U2: If the device is offline, "Revoke access" shows "You are offline. Revoking needs a connection." with "Try again", and the row keeps its current state; the app never shows "Revoked" before the server confirms it.
-- AC-U3: A guardian with a restriction flag for the child, and the caregiver themself, see no "Revoke" control; a revoke call from either is refused and logged.
+- AC-U3: A guardian with a restriction flag for the child sees no "Revoke" control, and the caregiver sees "Leave" but never "Revoke" on any other delegation; a revoke call from either is refused and logged.
 - AC-U4: When the wakeela sets a 'no contact' or 'no pickup' flag on an active caregiver for the child, the delegation becomes "Suspended by the school" immediately with the same effects as a revocation, and the guardians see "A caregiver's access was changed by the school. Contact the school."
 
 **User Story ID:** FAM-DELEG-02  
@@ -353,7 +351,7 @@ Parent / guardian, Delegated caregiver, Wakeel shuoon al-tullab (school suspensi
 | Caregiver name | Text (verified name, or invited mobile number while Invited) | Read-only |
 | Permission | Enum: Pickup / View | Read-only |
 | Window | Date-time range, e.g. "Tue 8 Dec, 07:00–14:00" | Read-only |
-| State chip | Enum: Invited / Active / Expired / Revoked / Refused / Suspended by the school | Read-only |
+| State chip | Enum: Invited / Active / Expired / Revoked / Ended by caregiver / Refused / Suspended by the school | Read-only |
 | Granted by / granted at | Guardian user and date-time | Read-only |
 | Revoked by / revoked at | Guardian or staff user and date-time | Conditional (when revoked or suspended) |
 | Revocation confirmation | Action: Revoke access / Cancel | Yes |
@@ -361,12 +359,11 @@ Parent / guardian, Delegated caregiver, Wakeel shuoon al-tullab (school suspensi
 
 **Open Questions**
 
-- Q1: Can a caregiver end their own delegation ("Leave")? Not covered by REQ-003; this story assumes no.
-- Q2: Should the guardian be able to shorten a window without revoking? Assumed out of scope: revoke and send a new invitation.
+—
 
 **Data Gaps**
 
-- DG-1: The gate keeps a cached pass list for offline use (up to 15 minutes, D-10). How a revocation reaches an offline gate, and whether the wakeela's phone approval covers this case, must be defined with PCK-GATE-01.
+- DG-1: How a revocation reaches an offline gate. Working assumption (DEC-48): the gate syncs its pass and revocation list every 60 seconds while online; offline it relies on its cache, and a cache older than 15 minutes needs the wakeela's approval code (D-10, DEC-78); a same-day revocation also alerts the wakeela's office.
 
 ---
 

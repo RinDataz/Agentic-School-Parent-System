@@ -46,3 +46,5 @@ This page lists each one so the sponsor can confirm or change it before design s
 - [ ] D-01 decided
 - [ ] Defaults D-02 to D-25 confirmed or changed
 - [ ] The use cases read correctly from the parent's, teacher's, wakeela's, murshida's and mudira's point of view
+
+Decisions taken after Gate 3 under the sponsor's delegated authority (DEC-26 onward), and the working assumptions that still need real-world verification, are recorded in [decision-log.md](decision-log.md).

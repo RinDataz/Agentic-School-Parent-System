@@ -6,9 +6,9 @@
 |---|---|
 | Target release | Pilot |
 | Epic | **Behaviour & Counseling** (E8) |
-| Document status | DRAFT · Gate 3 review |
+| Document status | Reviewed · decisions DEC-26–DEC-91 applied |
 | Product Owner | Rinad Almjishai |
-| Product Reviewer | — |
+| Product Reviewer | Review Board |
 | Product Designer | — |
 
 ## Purpose
@@ -49,19 +49,19 @@ As a teacher, I can raise a behaviour or academic concern from a student's row i
 **Description**  
 From a student's row in any of her class lists (register, assessments or roster), a teacher assigned to that student's class taps Raise concern, selects one or more concern types and writes a description of at least 20 characters. Submitting creates a case with status Open in the murshida's case queue, time-stamped "Opened <date> <time> by <teacher>", and shows the teacher a confirmation with the case reference and status only. If the student already has a case that is not Closed, the concern is linked to that case as an additional concern and the teacher sees that case's reference and status only.
 
-My raised concerns lists each case the teacher raised or was linked to, with reference, student name, status and last-update time. The raising teacher never sees priority, private notes, referrals, shared parent updates or other teachers' concerns. Other teachers of the same student, the wakeel and the gate see no case, status or flag. A direct request for the case detail returns a refusal and is logged.
+My raised concerns lists each case the teacher raised or was linked to, with reference, student name, status and last-update time. The raising teacher never sees priority, private notes, referrals, shared parent updates or other teachers' concerns. Other teachers of the same student, the wakeel and the gate see no case, status or flag. A direct request for the case detail returns a refusal and is logged. When her concern is linked to an existing case, the raising teacher is told "Added to an existing case" with its reference and status, but never who raised the other concerns or what they said (DEC-86).
 
 **Roles**  
 Teacher
 
 **Preconditions**
 
-- The teacher is signed in with the TCH role and assigned to the student's class (e.g. Ms. Hessa, 5-B, Lama).
+- The teacher is signed in with the TCH role and assigned to the student's class (e.g. Ms. Hessa, 5/2, Lama).
 - An active MUR account exists for the school (Ms. Maha).
 
 **Steps**
 
-1. Teacher taps Raise concern on Lama's row in Class 5-B.
+1. Teacher taps Raise concern on Lama's row in Class 5/2.
 2. System opens the Raise concern sheet with the student's name and class, the type options and an empty description, with Raise concern disabled.
 3. Teacher selects Academic and Attendance and writes "3 period-1 absences since 22 Nov; quiz scores fell from 17/20 to 9/20."
 4. System enables Raise concern once at least one type is selected and the description has 20 or more characters.
@@ -84,7 +84,7 @@ Teacher
 - AC-U1: Raise concern stays disabled until at least one type is selected and the description has at least 20 characters.
 - AC-U2: Requesting the case detail URL directly returns "Case details are restricted to the murshida", shows status only, and the attempt is logged with actor "Ms. Hessa" and time.
 - AC-U3: A teacher not assigned to the student's class cannot raise a concern; an API request is refused with "You are not assigned to this class".
-- AC-U4: Another teacher of 5-B who did not raise a concern, Ms. Latifa (wakeel) and Umm Saad (gate) see no case, status or flag for Lama.
+- AC-U4: Another teacher of 5/2 who did not raise a concern, Ms. Latifa (wakeel) and Umm Saad (gate) see no case, status or flag for Lama.
 - AC-U5: A teacher whose role was removed is refused with "Access ended" when raising a concern or opening My raised concerns.
 
 **User Story ID:** CAS-RAISE-01  
@@ -107,7 +107,7 @@ Teacher
 
 **Open Questions**
 
-- Q1: Should the raising teacher be told when her concern is linked to a case raised by another teacher, or should the linkage be invisible to her?
+—
 
 **Data Gaps**
 
@@ -121,7 +121,7 @@ Teacher
 As the murshida, I can prioritise and progress each case, keep private notes and referrals, share chosen updates with the guardians, and hand over to a deputy when I am away, so that no student falls through the cracks and families get verified information from the school.
 
 **Description**  
-The case queue is sorted by priority and then days since last update, with an Overdue badge. Case detail shows the concern(s), the student's last 30 days of attendance and grades (each labelled with its Noor source and sync time), and three separated zones: private notes, referrals and "Shared with guardians" updates. Opening a case writes an audit entry. The murshida sets priority (Low, Normal, High) and status (Open, In progress, Monitoring, Closed); every status change stores actor and date-time to the minute and cannot be edited afterwards. Closing requires an outcome. A case with no recorded update for 7 days (High), 14 days (Normal) or 30 days (Low) is flagged Overdue in her queue and appears on the mudir's overdue-cases list as reference and owner only (D-15, D-21).
+The case queue is sorted by priority and then days since last update, with an Overdue badge. Case detail shows the concern(s), the student's last 30 days of attendance and grades (each labelled with its Noor source and sync time), and three separated zones: private notes, referrals and "Shared with guardians" updates. Opening a case writes an audit entry. The murshida sets priority (Low, Normal, High) and status (Open, In progress, Monitoring, Closed); every status change stores actor and date-time to the minute and cannot be edited afterwards. Closing requires an outcome. The murshida can reopen a Closed case within 30 days of closing; after that a new case is raised and linked (DEC-88). The overdue thresholds are configurable per school (DEC-87). A case with no recorded update for 7 days (High), 14 days (Normal) or 30 days (Low) is flagged Overdue in her queue and appears on the mudir's overdue-cases list as reference and owner only (D-15, D-21).
 
 Only text the murshida explicitly marks Share with guardians reaches parents: it is posted in the child thread under topic "Counseling – <murshida>" to every linked guardian without a restriction flag, with read times recorded separately. Under D-01 option A, the murshida alone may instead address a counseling update to one named guardian. Caregivers never receive counseling updates (D-20). Referrals store destination, date and outcome and are visible only to the murshida and an active deputy. Deputy cover can be given only to another holder of the murshida role, for a stated start and end time; the wakeel can never cover (D-16). Cover ends automatically and every deputy read is logged.
 
@@ -154,7 +154,7 @@ Murshida, Deputy murshida (during cover), Parent / guardian (receives shared upd
 
 **Acceptance Criteria**
 
-- AC-H1: Changing status to "In progress" at 06 Dec 2026 09:46 adds "In progress · 06 Dec 2026 09:46 · Ms. Maha" to the status history, and history entries offer no edit or delete. (REQ-026)
+- AC-H1: Changing status to "In progress" at 06 Dec 2026 09:46 adds "In progress · 06 Dec 2026 09:46 · Ms. Maha" to the status history, and history entries offer no edit or delete; reopening a case closed 10 Jan 2027 on 25 Jan 2027 adds "Reopened · 25 Jan 2027 · Ms. Maha", while after 9 Feb 2027 "Reopen" is not offered and "Raise linked case" is. (REQ-026)
 - AC-H2: A shared update appears in Lama's child thread under "Counseling – Ms. Maha" for both Noura and Khalid, with a separate read time for each; the private note is not shown to either. (REQ-026)
 - AC-H3: A High-priority case with no update from 06 Dec 2026 09:46 shows the badge "Overdue" at 13 Dec 2026 09:46 and appears on the mudir's overdue list as "C-2026-0117 · owner Ms. Maha" with no student name or content. (REQ-047)
 - AC-H4: MUR-0219 can open C-2026-0117 on 15 Dec 2026 10:00 and the read is logged with actor "MUR-0219"; at 18 Dec 2026 00:01 the request is refused with "Cover period ended". (REQ-047)
@@ -178,7 +178,7 @@ Murshida, Deputy murshida (during cover), Parent / guardian (receives shared upd
 | Concern(s) | List: type, description, raised by, date-time | Read-only |
 | Attendance and grades (30 days) | List with "Source: Noor · synced HH:MM" labels | Read-only |
 | Priority | Enum: Low / Normal / High (default Normal) | Yes |
-| Status | Enum: Open / In progress / Monitoring / Closed | Yes |
+| Status | Enum: Open / In progress / Monitoring / Closed (reopen to In progress within 30 days of closing) | Yes |
 | Status history | List: status, actor, date-time to the minute (append-only) | Read-only |
 | Overdue flag | Boolean; thresholds High 7 / Normal 14 / Low 30 calendar days since last update | Read-only |
 | Private note | Text, max 2,000 characters, with author and date-time | No |
@@ -195,13 +195,11 @@ Murshida, Deputy murshida (during cover), Parent / guardian (receives shared upd
 
 **Open Questions**
 
-- Q1: D-15 – confirm the Normal (14 days) and Low (30 days) overdue thresholds with practising murshidas.
-- Q2: Can a Closed case be reopened, or must a new case be raised and linked?
-- Q3: V-02 – the thread topic label uses the counselor's title; confirm the current official title.
+- Q3: Resolved as assumption → DEC-61 (verify V-02): the thread topic uses the configurable counselor title, e.g. "Counseling – Ms. Maha".
 
 **Data Gaps**
 
-- DG-1: Noor mock read contract for a student's last 30 days of attendance and grades shown in case detail.
+- DG-1: Noor mock read contract for the last 30 days of attendance and grades. Working assumption: the same mock feed as OVR-CHILD-01, filtered to 30 days, with its sync time on each figure.
 
 ---
 

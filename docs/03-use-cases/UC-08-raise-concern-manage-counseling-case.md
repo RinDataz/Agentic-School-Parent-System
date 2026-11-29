@@ -5,7 +5,7 @@
 | Supporting actors | Ms. Maha (MUR, murshida); Noura (PAR, primary guardian of Lama); Khalid (PAR, co-guardian); deputy murshida account MUR-0219 (time-limited cover); Ms. Latifa (WKL, no counseling access); Noor (mock system of record for attendance and grades) |
 | Level | User goal |
 | Trigger | While recording period attendance and grades in the teacher console, Ms. Hessa sees a pattern in a student's record and decides the murshida should follow it up. |
-| Preconditions | 1. Ms. Hessa is signed in with the TCH role and is assigned to class 5-B, where Lama is enrolled. 2. Ms. Maha is the active MUR for Al-Yasmeen. 3. Noura and Khalid are both linked as guardians of Lama with no restriction flag. 4. The Noor mock is reachable. |
+| Preconditions | 1. Ms. Hessa is signed in with the TCH role and is assigned to class 5/2, where Lama is enrolled. 2. Ms. Maha is the active MUR for Al-Yasmeen. 3. Noura and Khalid are both linked as guardians of Lama with no restriction flag. 4. The Noor mock is reachable. |
 | Success guarantee | Period attendance and the quiz grade are recorded and synced to Noor; a case exists in Ms. Maha's console with a time-stamped status history; Noura and Khalid see each shared update in Lama's child thread; Ms. Hessa sees the case status only; every read of the case record is in the audit log. |
 | Covers | REQ-025, REQ-026, REQ-027, REQ-028, REQ-047 |
 
@@ -18,7 +18,7 @@
 - **Ms. Nouf (mudira):** wants overdue cases surfaced as exceptions (see UC-11), not to read notes.
 
 ## Main success scenario
-1. Sunday 6 Dec 2026, 07:15. Ms. Hessa opens **Class 5-B · Period 1 · Mathematics** in the teacher console and marks 24 students present and Lama absent.
+1. Sunday 6 Dec 2026, 07:15. Ms. Hessa opens **Class 5/2 · Period 1 · Mathematics** in the teacher console and marks 24 students present and Lama absent.
 2. The system saves the register, sends it to the Noor mock, and shows "Synced to Noor 07:16". Within 5 minutes Lama's absence for period 1 appears in Noura's and Khalid's apps with the label "Source: Noor · synced 07:16".
 3. Ms. Hessa opens **Assessments**, records Lama's quiz "Fractions Quiz 2" as 9/20 with the comment "Struggled with equivalent fractions; please review pages 34–36 at home", and taps **Publish**.
 4. The system syncs the grade to Noor and shows it in the parents' grades view for Mathematics with the comment and "Source: Noor · synced 07:22".
@@ -35,7 +35,7 @@
 15. The system time-stamps each change, notifies the guardians with a shared closing update, and shows Ms. Hessa "Closed · 10 Jan 2027".
 
 ## Extensions
-- 1a. *Ms. Hessa opens the register for class 5-C, which she does not teach:* the system shows "You are not assigned to this class" and opens no student data (REQ-034 related).
+- 1a. *Ms. Hessa opens the register for class 5/3, which she does not teach:* the system shows "You are not assigned to this class" and opens no student data (REQ-034 related).
 - 2a. *The Noor mock is unreachable:* the system stores the register locally, shows "Not yet synced – retrying", retries every 2 minutes, and does not show the absence to parents until Noor confirms it; after 3 failed retries it alerts Ms. Hessa.
 - 2b. *Ms. Hessa corrects Lama to "present" at 07:40:* the system syncs the correction and the parent view changes to present with the new sync time; both versions remain in Noor history.
 - 3a. *Ms. Hessa saves the grade without a comment:* the grade publishes with no comment line; the comment is optional.
@@ -58,7 +58,7 @@
 - BR-4 Only text explicitly marked **Share with guardians** reaches the parents, posted in the child thread to every linked guardian without a restriction flag (REQ-026).
 - BR-5 Period attendance entered by a teacher is a pilot-only feature; Noor remains the official record and parents see an absence only after Noor confirms it (REQ-027).
 - BR-6 A published grade is visible to the parents with its optional comment; the comment is limited to 300 characters (REQ-028).
-- BR-7 Case priority is Low, Normal or High; a High-priority case with no recorded update for 7 calendar days is flagged Overdue (REQ-047). Thresholds for Normal (14 days) and Low (30 days) are prototype defaults to confirm with the murshida.
+- BR-7 Case priority is Low, Normal or High; a High-priority case with no recorded update for 7 calendar days is flagged Overdue (REQ-047). Thresholds for Normal (14 days) and Low (30 days) are kept as configurable prototype defaults (DEC-87).
 - BR-8 Deputy cover is granted to a holder of the murshida role only, for a stated start and end time, and ends automatically at the end time (REQ-047).
 - BR-9 Referrals store destination, date and outcome and are visible only to the murshida and any active deputy (REQ-047).
 

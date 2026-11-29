@@ -52,6 +52,11 @@
       "parent": "03 · Use Cases"
     },
     {
+      "title": "03 · Decision Log",
+      "source": "docs/03-use-cases/decision-log.md",
+      "parent": "03 · Use Cases"
+    },
+    {
       "glob": "docs/03-use-cases/UC-*.md",
       "parent": "03 · Use Cases",
       "attachFeature": "docs/03-use-cases/features/{UC}.feature"

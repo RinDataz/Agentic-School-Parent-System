@@ -51,8 +51,8 @@
 - BR-1. A guardian can submit one excuse per absence with a reason category (required), a note (required, up to 300 characters) and an optional attachment (PDF, JPG or PNG, up to 5 MB). On submission the absence status becomes "Excuse submitted" for every guardian of the child. (REQ-008)
 - BR-2. Every excuse is routed to the wakeel shuoon al-tullab of the child's school, who accepts or rejects it; a rejection requires a reason. (REQ-009, REQ-038)
 - BR-3. The mudir can override a wakeel's decision only with a reason; the override is logged with actor, time, previous decision and reason. (REQ-009, REQ-038)
-- BR-4. Both guardians of the child are notified of every decision and override. (REQ-009)
-- BR-5. A guardian can notify the school of a future-dated absence; the notice appears on the roster of each teacher who teaches the child on that day. Past dates are refused. (REQ-010)
+- BR-4. Every linked guardian of the child without a 'no contact' flag is notified of every decision and override. (REQ-009, REQ-042)
+- BR-5. A guardian can notify the school of a future-dated absence; the notice appears on the roster of each teacher who teaches the child on that day, with the label and periods only, never the reason or note. Past dates, and today after 07:00, are refused; a notice can cover up to 5 school days and start up to 30 days ahead, and can be cancelled until 07:00 on the day. (REQ-010, DEC-70 to DEC-73)
 - BR-6. Attachments are visible only to the wakeel and the mudir of that school; each read of an attachment is logged, and attachments are purged at the end of the retention period. (Related: REQ-017, REQ-048)
 - BR-7. Excuses pending for more than 1 school day appear on the mudir's exceptions dashboard. (Related: REQ-029)
 - BR-8. Appeals of a rejected excuse are out of scope for the pilot (REQ-N05, deferred).

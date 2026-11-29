@@ -42,8 +42,9 @@ Feature: Exchange formal messages and arrange a meeting
     When the time is "2026-12-09 09:00"
     Then Khalid receives a notification reading exactly "Please contact the school" with the school's phone number
     And Khalid's notification contains no message text, no topic, no sender role and no link to the thread
-    And Ms. Latifa's console shows a call task "Call Noura about Lama · urgent message from the murshida unread since Tue 11:00"
-    And the call task contains no message text
+    And Noura receives the urgent notice "Please contact the school", which opens the message
+    And Ms. Latifa's console shows a call task "Call Noura about Lama · urgent message from the school unread since Tue 11:00"
+    And the call task contains no message text and no sender name or role
 
   @REQ-018
   Scenario: A restricted second guardian is skipped, and the call task is still created
