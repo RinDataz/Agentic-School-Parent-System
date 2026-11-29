@@ -35,7 +35,17 @@ def api(method, path, body=None):
 CODE_RE = re.compile(r'<pre><code(?: class="language-(\w+)")?>(.*?)</code></pre>', re.S)
 
 
+SAFE_TAGS = r'(?!/?(br|b|i|em|strong|code|sub|sup|u|s)\b)'
+
+
+def escape_placeholders(md_text):
+    # "<guardian>"-style placeholders in prose would be read as raw HTML; escape them outside code fences.
+    parts = re.split(r'(```.*?```)', md_text, flags=re.S)
+    return ''.join(p if p.startswith('```') else re.sub(r'<' + SAFE_TAGS + r'(?=[A-Za-z/])', '&lt;', p) for p in parts)
+
+
 def to_storage(md_text, source):
+    md_text = escape_placeholders(md_text)
     body = markdown.markdown(md_text, extensions=['tables', 'fenced_code', 'sane_lists'], output_format='xhtml')
 
     def code_macro(m):
@@ -58,7 +68,7 @@ def expand_pages():
         if 'glob' not in p:
             yield p
             continue
-        for f in sorted(glob.glob(p['glob'])):
+        for f in sorted(glob.glob(p['glob']), key=lambda x: [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', x)]):
             text = open(f).read()
             title = re.search(r'^# (.+)$', text, re.M).group(1).strip()
             uc = title.split()[0]

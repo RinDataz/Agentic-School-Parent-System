@@ -1,36 +1,10 @@
 """Generate derived markdown docs from the structured sources:
-- docs/03-use-cases/user-stories.md   (from requirements.json + user-stories.json)
 - docs/03-use-cases/README.md          (use-case index from the UC files and features)
 Usage: python3 scripts/build_docs.py"""
 import json, re, glob, os, collections
 
 req = json.load(open('docs/02-requirements/requirements.json'))
-stories = json.load(open('docs/02-requirements/user-stories.json'))['stories']
 roles = req['roles']
-
-# ---------- user stories ----------
-by_epic = collections.OrderedDict()
-for r in req['requirements']:
-    by_epic.setdefault(r['epic'], []).append(r)
-must = sum(r['priority'] == 'Must' for r in req['requirements'])
-out = [
-    '# User Stories',
-    '',
-    f"{len(req['requirements'])} user stories, one per requirement in specification v{req.get('version', '1.0')}, "
-    f"grouped into {len(by_epic)} capability areas. {must} are Must. Each story carries its requirement ID, so it can be traced "
-    'to a use case, an acceptance scenario, a Figma frame, the code and a test.',
-    '',
-    '> Synced automatically from `docs/02-requirements/user-stories.json`. The same stories are pushed to Jira as one Story per requirement.',
-    '',
-]
-for epic, rs in by_epic.items():
-    out += [f'## {epic}', '', '| ID | Story | Priority | Acceptance criteria |', '|---|---|---|---|']
-    for r in rs:
-        s = stories[r['id']]
-        crit = '<br/>'.join('• ' + c.replace('|', '/') for c in s['criteria'])
-        out.append(f"| {r['id']} | **{s['title']}**<br/>{s['story']} | {r['priority']} | {crit} |")
-    out.append('')
-open('docs/03-use-cases/user-stories.md', 'w').write('\n'.join(out))
 
 # ---------- use case index ----------
 rows = []
@@ -59,4 +33,4 @@ idx = [
     'See the [traceability matrix](traceability.md) for coverage per requirement.',
 ]
 open('docs/03-use-cases/README.md', 'w').write('\n'.join(idx) + '\n')
-print(f'user-stories.md: {len(req["requirements"])} stories · README.md: {len(rows)} use cases')
+print(f'README.md: {len(rows)} use cases')

@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths:
       - docs/02-requirements/requirements.json
-      - docs/02-requirements/user-stories.json
+      - docs/03-use-cases/stories/**
   workflow_dispatch:
 
 jobs:

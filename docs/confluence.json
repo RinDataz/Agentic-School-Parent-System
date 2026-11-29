@@ -30,7 +30,12 @@
     },
     {
       "title": "03 · User Stories",
-      "source": "docs/03-use-cases/user-stories.md"
+      "source": "docs/03-use-cases/user-stories/README.md"
+    },
+    {
+      "glob": "docs/03-use-cases/user-stories/E*.md",
+      "parent": "03 · User Stories",
+      "sort": "epic"
     },
     {
       "title": "03 · Use Cases",

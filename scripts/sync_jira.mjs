@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Requirements-as-code → Jira.
-// Reads docs/02-requirements/requirements.json (+ optional user-stories.json) and upserts
-// one Epic per capability and one Story per requirement. Idempotent: issues are matched by label
-// (epic-E1, REQ-001), so re-running only updates what changed.
+// Reads the story specifications (docs/03-use-cases/stories/E*.json) and upserts
+// one Epic per specification and one Story per user story ID. Idempotent: issues are matched by label
+// (epic-E1, FAM-ONBOARD-01), so re-running only updates what changed.
 //
 // Env: JIRA_BASE_URL (https://<site>.atlassian.net), JIRA_EMAIL, JIRA_API_TOKEN, JIRA_PROJECT (e.g. MDR)
 // Usage: node scripts/sync_jira.mjs [--dry-run]
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 
 const DRY = process.argv.includes('--dry-run');
 const { JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN, JIRA_PROJECT = 'MDR' } = process.env;
@@ -17,8 +17,6 @@ if (!DRY && !(JIRA_BASE_URL && JIRA_EMAIL && JIRA_API_TOKEN)) {
 }
 
 const spec = JSON.parse(readFileSync('docs/02-requirements/requirements.json', 'utf8'));
-const storiesPath = 'docs/02-requirements/user-stories.json';
-const stories = existsSync(storiesPath) ? JSON.parse(readFileSync(storiesPath, 'utf8')).stories : {};
 const PRIORITY = { Must: 'High', Should: 'Medium', Could: 'Low' };
 
 const auth = 'Basic ' + Buffer.from(`${JIRA_EMAIL}:${JIRA_API_TOKEN}`).toString('base64');
@@ -64,33 +62,36 @@ if (!DRY) {
   }
 }
 
-const epics = [...new Set(spec.requirements.map((r) => r.epic))];
-const epicKeys = {};
-for (const epic of epics) {
-  const code = epic.split(' ')[0];
-  epicKeys[epic] = await upsert(`epic-${code}`, {
-    project: { key: JIRA_PROJECT }, issuetype: { name: 'Epic' }, summary: epic,
-    labels: [`epic-${code}`, 'requirements-as-code'],
-    description: adf(p(`Capability area from the requirements specification. Synced automatically from ${'docs/02-requirements/requirements.json'}.`)),
+// Story specs (house template) are the backlog source. Each spec file is one epic.
+const specDir = 'docs/03-use-cases/stories';
+const specs = readdirSync(specDir).filter((f) => /^E\d+\.json$/.test(f))
+  .sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1)))
+  .map((f) => JSON.parse(readFileSync(`${specDir}/${f}`, 'utf8')));
+const bullets = (xs) => xs.map((x) => p(`• ${x}`));
+let nStories = 0;
+for (const spec of specs) {
+  const epicKey = await upsert(`epic-${spec.epic}`, {
+    project: { key: JIRA_PROJECT }, issuetype: { name: 'Epic' }, summary: `${spec.epic} · ${spec.epicName}`,
+    labels: [`epic-${spec.epic}`, 'requirements-as-code'],
+    description: adf(h('Purpose'), p(spec.purpose), h('Rationale'), p(spec.rationale)),
   });
+  for (const s of spec.stories) {
+    nStories++;
+    await upsert(s.id, {
+      project: { key: JIRA_PROJECT }, issuetype: { name: 'Story' }, summary: `[${s.id}] ${s.title}`,
+      parent: DRY ? undefined : { key: epicKey },
+      priority: { name: PRIORITY[s.priority] ?? 'Medium' },
+      labels: [s.id, ...s.covers, `moscow-${s.priority.toLowerCase()}`, 'requirements-as-code'],
+      description: adf(
+        h('User Story'), p(s.userStory), h('Description'), p(s.description),
+        h('Roles'), p(s.roles.join(', ')), h('Preconditions'), ...bullets(s.preconditions),
+        h('Steps'), ...s.steps.map((x, i) => p(`${i + 1}. ${x}`)), h('Post Conditions'), ...bullets(s.postConditions),
+        h('Acceptance Criteria'), ...s.acceptanceCriteria.map((a) => p(`${a.id}: ${a.text}`)),
+        h('Traceability'), p(`Requirements: ${s.covers.join(', ')} · Use cases: ${s.useCases.join(', ')}`),
+        ...(s.openQuestions.length ? [h('Open Questions'), ...bullets(s.openQuestions)] : []),
+        ...(s.dataGaps.length ? [h('Data Gaps'), ...bullets(s.dataGaps)] : []),
+      ),
+    });
+  }
 }
-
-for (const r of spec.requirements) {
-  const s = stories[r.id];
-  const summary = `[${r.id}] ${s?.title ?? r.statement.replace(/^The system shall /, '').replace(/\.$/, '')}`.slice(0, 250);
-  const roles = r.roles.map((x) => spec.roles[x]).join(', ');
-  await upsert(r.id, {
-    project: { key: JIRA_PROJECT }, issuetype: { name: 'Story' }, summary,
-    parent: DRY ? undefined : { key: epicKeys[r.epic] },
-    priority: { name: PRIORITY[r.priority] ?? 'Medium' },
-    labels: [r.id, `moscow-${r.priority.toLowerCase()}`, ...r.roles.map((x) => `role-${x.toLowerCase()}`), 'requirements-as-code'],
-    description: adf(
-      ...(s ? [h('User story'), p(s.story)] : []),
-      h('Requirement'), p(r.statement),
-      h('Acceptance check'), p(r.acceptance),
-      ...(s?.criteria?.length ? [h('Acceptance criteria'), ...s.criteria.map((c) => p(`• ${c}`))] : []),
-      h('Traceability'), p(`Roles: ${roles} · Priority: ${r.priority} · Sources: ${r.source.join(', ')}`),
-    ),
-  });
-}
-console.log(`Done: ${epics.length} epics, ${spec.requirements.length} stories${DRY ? ' (dry run)' : ''}.`);
+console.log(`Done: ${specs.length} epics, ${nStories} stories${DRY ? ' (dry run)' : ''}.`);

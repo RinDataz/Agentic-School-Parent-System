@@ -18,5 +18,7 @@ jobs:
         run: node scripts/validate_requirements.mjs
       - name: Traceability (every requirement has a use case and a scenario)
         run: node scripts/trace.mjs --stage use-cases
+      - name: User stories (house template, AC numbering, requirement trace)
+        run: python3 scripts/stories.py validate
       - name: Jira sync preview
         run: node scripts/sync_jira.mjs --dry-run

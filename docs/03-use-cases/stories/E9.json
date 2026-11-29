@@ -1,0 +1,297 @@
+{
+  "epic": "E9",
+  "epicName": "Teacher Console",
+  "module": "TCH",
+  "metadata": {
+    "targetRelease": "Pilot",
+    "documentStatus": "DRAFT · Gate 3 review",
+    "productOwner": "Rinad Almjishai",
+    "productReviewer": "—",
+    "productDesigner": "—"
+  },
+  "purpose": "Defines the teacher console functions for the pilot: recording attendance per period and publishing assignments and grades with optional comments, all synced to the Noor mock as the system of record. It is written for the teacher console, Noor integration and parent app teams, and for test.",
+  "rationale": "Parent tasks are split across several platforms (F-01), and Gate 2 operations review (OPS-02) warned that entering attendance and grades both here and in Noor would mean double entry and figures that don't match. Noor therefore stays the official record: the console writes to the Noor mock, and parents see a figure only after Noor confirms it, labelled with its source and sync time (REQ-040).",
+  "personas": [
+    "Teacher (Ms. Hessa)",
+    "Parent / guardian (Noura, Khalid)",
+    "Wakeela shuoon al-tullab (Ms. Latifa)",
+    "Murshida (Ms. Maha)"
+  ],
+  "stories": [
+    {
+      "id": "TCH-ATT-01",
+      "title": "Record attendance per period",
+      "priority": "Should",
+      "covers": [
+        "REQ-027"
+      ],
+      "useCases": [
+        "UC-08"
+      ],
+      "userStory": "As a teacher, I can record attendance for each period from my class register, synced to Noor, so that parents see an absence the same day and I never enter it twice.",
+      "description": "The class register opens for a class and period the teacher is assigned to, with one row per student and a Present / Absent toggle. Every student must be marked before saving. Saving sends the register to the Noor mock and shows a sync chip \"Synced to Noor HH:MM\". Parents see an absence only after Noor confirms it, within 5 minutes, labelled \"Source: Noor · synced HH:MM\"; the absence then appears in the parent's absences view with its excuse status (OVR-ABS-01) and can be excused (ABS-EXCUSE-01). If Noor is unreachable the register is kept locally, the chip shows \"Not yet synced – retrying\", the system retries every 2 minutes, nothing is shown to parents, and after 3 failed retries the teacher is alerted. A correction (absent to present) syncs the same way and replaces the parent view; Noor keeps both versions.\n\nPeriod attendance entered here is a pilot-only feature. The register shows the 'needs care' marker only beside students the murshida has flagged for this teacher (CIR-REVIEW-01), never the reason.",
+      "roles": [
+        "Teacher"
+      ],
+      "preconditions": [
+        "The teacher is signed in with the TCH role and assigned to the class and period (e.g. Ms. Hessa, 5-B, Period 1, Mathematics).",
+        "The class roster is loaded from the Noor mock.",
+        "The date is a school day (Sun–Thu, D-02)."
+      ],
+      "steps": [
+        "Teacher opens Class 5-B · Period 1 · Mathematics for Sunday 06 Dec 2026.",
+        "System shows the 25 students with Present / Absent toggles, unmarked, and Save disabled.",
+        "Teacher marks 24 students Present and Lama Absent, and taps Save at 07:15.",
+        "System saves the register, sends it to the Noor mock and shows \"Synced to Noor 07:16\" when Noor confirms. System shows Lama's period-1 absence in Noura's and Khalid's apps within 5 minutes, labelled \"Source: Noor · synced 07:16\".",
+        "At 07:40, Teacher changes Lama to Present and saves.",
+        "System syncs the correction, updates the parent view to present with the new sync time and keeps both versions in Noor history."
+      ],
+      "postConditions": [
+        "The register for that class, date and period is stored and confirmed by Noor.",
+        "Parents see only Noor-confirmed attendance."
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-H1",
+          "text": "Marking Lama absent for period 1 and saving makes the absence visible in Noura's app within 5 minutes of Noor's confirmation, labelled \"Source: Noor · synced 07:16\". (REQ-027)"
+        },
+        {
+          "id": "AC-H2",
+          "text": "After a successful sync the register shows the chip \"Synced to Noor 07:16\"."
+        },
+        {
+          "id": "AC-H3",
+          "text": "Correcting Lama to present syncs to Noor, and the parent view changes to present with the new sync time."
+        },
+        {
+          "id": "AC-H4",
+          "text": "A 'needs care' marker appears beside a student only when the murshida enabled it for this teacher, and it shows no reason."
+        },
+        {
+          "id": "AC-U1",
+          "text": "Opening the register of a class the teacher is not assigned to (e.g. 5-C) shows \"You are not assigned to this class\" and loads no student data."
+        },
+        {
+          "id": "AC-U2",
+          "text": "When the Noor mock is unreachable, the chip shows \"Not yet synced – retrying\", the system retries every 2 minutes, and parents see no absence until Noor confirms."
+        },
+        {
+          "id": "AC-U3",
+          "text": "After 3 failed retries the teacher receives the alert \"Attendance for 5-B Period 1 not synced to Noor\"."
+        },
+        {
+          "id": "AC-U4",
+          "text": "Save stays disabled while any student is unmarked, with the hint \"Mark all 25 students before saving\"."
+        },
+        {
+          "id": "AC-U5",
+          "text": "A teacher whose role was removed is refused with \"Access ended\" when opening any register."
+        }
+      ],
+      "dataElements": [
+        {
+          "field": "Class",
+          "type": "Picker, teacher's assigned classes only",
+          "mandatory": "Yes"
+        },
+        {
+          "field": "Date",
+          "type": "Date (school day)",
+          "mandatory": "Yes (default today)"
+        },
+        {
+          "field": "Period",
+          "type": "Integer 1–7 with subject name",
+          "mandatory": "Yes"
+        },
+        {
+          "field": "Student name",
+          "type": "Text, from Noor roster",
+          "mandatory": "Read-only"
+        },
+        {
+          "field": "Attendance mark",
+          "type": "Enum: Present / Absent",
+          "mandatory": "Yes (per student)"
+        },
+        {
+          "field": "'Needs care' marker",
+          "type": "Neutral icon with tooltip, no reason",
+          "mandatory": "Read-only (only when enabled for this teacher)"
+        },
+        {
+          "field": "Sync status",
+          "type": "Enum: \"Synced to Noor HH:MM\" / \"Not yet synced – retrying\" / \"Sync failed\"",
+          "mandatory": "Read-only"
+        },
+        {
+          "field": "Recorded by and at",
+          "type": "Teacher name, date-time",
+          "mandatory": "Read-only"
+        },
+        {
+          "field": "Parent-facing label",
+          "type": "Text \"Source: Noor · synced HH:MM\"",
+          "mandatory": "Read-only"
+        }
+      ],
+      "openQuestions": [
+        "Q1: How far back may a teacher change a saved register (same day only, or within the D-05 excuse window)?",
+        "Q2: Should a \"Late\" mark be offered, or only Present / Absent in the pilot?"
+      ],
+      "dataGaps": [
+        "DG-1: Noor attendance write and confirmation payload (per-period granularity, correction semantics, history).",
+        "DG-2: Source and format of the per-day period timetable used for the period picker."
+      ]
+    },
+    {
+      "id": "TCH-GRADE-01",
+      "title": "Publish assignments and grades",
+      "priority": "Should",
+      "covers": [
+        "REQ-028"
+      ],
+      "useCases": [
+        "UC-08"
+      ],
+      "userStory": "As a teacher, I can publish assignments and record grades with an optional comment, so that parents see their child's progress with the context they need to help at home.",
+      "description": "In Assessments the teacher creates an assessment (name, maximum score) for one of her classes and subject, enters a score per student and an optional comment of up to 300 characters, and taps Publish. The grades sync to the Noor mock; after Noor confirms, each grade appears in the parent's grades view for that subject with its comment and \"Source: Noor · synced HH:MM\" (OVR-GRADES-01). A grade saved without a comment publishes with no comment line. A changed published grade syncs as a correction and the parent view updates after the next Noor sync (D-25); grade disputes go to the grading teacher (D-07, OVR-DISP-01).\n\nIn Assignments the teacher publishes an assignment (title, description, due date, optional attachment per D-06) to one of her classes; it appears in the child summary of each student in that class for unrestricted guardians. Caregivers do not see grades or assignments under the 'view' or 'pickup' scopes.",
+      "roles": [
+        "Teacher"
+      ],
+      "preconditions": [
+        "The teacher is signed in with the TCH role and assigned to the class and subject (e.g. Ms. Hessa, 5-B, Mathematics).",
+        "The Noor mock is reachable for grades."
+      ],
+      "steps": [
+        "Teacher opens Assessments › New and enters \"Fractions Quiz 2\" with maximum score 20 for 5-B Mathematics.",
+        "System shows the class list with a score field and an optional comment field per student.",
+        "Teacher enters 9 for Lama with the comment \"Struggled with equivalent fractions; please review pages 34–36 at home\" and taps Publish.",
+        "System validates the scores, syncs the grades to the Noor mock and, on confirmation, shows each grade in the parents' grades view with its comment and \"Source: Noor · synced 07:22\".",
+        "Teacher opens Assignments › New, enters the title \"Fractions worksheet 3\", the description, due date Wed 09 Dec 2026, and taps Publish.",
+        "System publishes the assignment to the child summary of each 5-B student and notifies the unrestricted guardians at Info tier."
+      ],
+      "postConditions": [
+        "Grades are recorded in Noor and visible to guardians with optional comments.",
+        "The assignment is visible to the class's guardians."
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-H1",
+          "text": "A published grade \"9/20\" for \"Fractions Quiz 2\" with a comment appears in Noura's Mathematics grades view for Lama with that comment and \"Source: Noor · synced 07:22\". (REQ-028)"
+        },
+        {
+          "id": "AC-H2",
+          "text": "A grade published without a comment appears with no comment line."
+        },
+        {
+          "id": "AC-H3",
+          "text": "A published assignment appears in the child summary of every 5-B student, with title, description, due date and any attachment."
+        },
+        {
+          "id": "AC-H4",
+          "text": "Changing a published grade sends a correction to Noor, and the parent view shows the new score after the next Noor sync."
+        },
+        {
+          "id": "AC-U1",
+          "text": "A score below 0 or above the maximum is rejected with \"Score must be between 0 and 20\" (using the assessment's maximum)."
+        },
+        {
+          "id": "AC-U2",
+          "text": "A comment longer than 300 characters cannot be entered and the remaining-character count is shown."
+        },
+        {
+          "id": "AC-U3",
+          "text": "When the Noor mock is unreachable, grades show \"Not yet synced – retrying\" and are not shown to parents until Noor confirms."
+        },
+        {
+          "id": "AC-U4",
+          "text": "Creating an assessment or assignment for a class or subject the teacher is not assigned to is refused with \"You are not assigned to this class\"."
+        },
+        {
+          "id": "AC-U5",
+          "text": "An assignment with a due date before today is rejected with \"Due date must be today or later\"; an attachment over 5 MB or not PDF, JPG or PNG is rejected with \"Maximum 5 MB, PDF or image\"."
+        }
+      ],
+      "dataElements": [
+        {
+          "field": "Class and subject",
+          "type": "Picker, teacher's assignments only",
+          "mandatory": "Yes"
+        },
+        {
+          "field": "Assessment name",
+          "type": "Text, max 80 characters",
+          "mandatory": "Yes"
+        },
+        {
+          "field": "Assessment date",
+          "type": "Date",
+          "mandatory": "Yes (default today)"
+        },
+        {
+          "field": "Maximum score",
+          "type": "Integer 1–100",
+          "mandatory": "Yes"
+        },
+        {
+          "field": "Score",
+          "type": "Number 0 to maximum, one decimal",
+          "mandatory": "Conditional (per student to publish; blank means not graded)"
+        },
+        {
+          "field": "Grade comment",
+          "type": "Text, max 300 characters",
+          "mandatory": "No"
+        },
+        {
+          "field": "Sync status",
+          "type": "Enum: \"Synced to Noor HH:MM\" / \"Not yet synced – retrying\"",
+          "mandatory": "Read-only"
+        },
+        {
+          "field": "Assignment title",
+          "type": "Text, max 80 characters",
+          "mandatory": "Yes"
+        },
+        {
+          "field": "Assignment description",
+          "type": "Text, max 1,000 characters",
+          "mandatory": "Yes"
+        },
+        {
+          "field": "Due date",
+          "type": "Date, today or later",
+          "mandatory": "Yes"
+        },
+        {
+          "field": "Assignment attachment",
+          "type": "PDF / JPG / PNG, max 5 MB",
+          "mandatory": "No"
+        },
+        {
+          "field": "Published by and at",
+          "type": "Teacher name, date-time",
+          "mandatory": "Read-only"
+        }
+      ],
+      "openQuestions": [
+        "Q1: Can a teacher save grades as a draft before publishing, or does entry publish per assessment only?",
+        "Q2: Are assignments in scope for parent notifications at all, or should they appear in the child summary without a notification?"
+      ],
+      "dataGaps": [
+        "DG-1: Noor grade write payload (assessment types, score scales, comment field support).",
+        "DG-2: Whether Noor holds assignments; if not, assignments are stored in the app only and are outside the Noor sync label rule."
+      ]
+    }
+  ],
+  "dependencies": [
+    "OVR-ABS-01 and ABS-EXCUSE-01: recorded absences appear in the parent's absences view and can be excused (D-05).",
+    "OVR-GRADES-01: published grades and comments appear in the parent's grades view.",
+    "OVR-CHILD-01: assignments appear in the child summary.",
+    "OVR-DISP-01: grade disputes are routed to the grading teacher (D-07).",
+    "CAS-RAISE-01: concerns are raised from the register and assessment rows.",
+    "CIR-REVIEW-01: the 'needs care' marker is set by the murshida per teacher.",
+    "MUD-ADMIN-01: class and subject assignments, and role removal ending access."
+  ]
+}

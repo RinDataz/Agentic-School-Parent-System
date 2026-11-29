@@ -1,0 +1,47 @@
+{
+  "E1": {"name": "Access & Family", "module": "FAM", "stories": [
+    ["FAM-ONBOARD-01", "Sign in and see all my children", ["REQ-001","REQ-041","REQ-032"], ["UC-01"]],
+    ["FAM-GUARD-01", "Link a second guardian", ["REQ-036","REQ-042"], ["UC-01","UC-05"]],
+    ["FAM-DELEG-01", "Delegate a caregiver", ["REQ-002","REQ-042"], ["UC-05"]],
+    ["FAM-DELEG-02", "Revoke a delegation", ["REQ-003"], ["UC-05"]]]},
+  "E2": {"name": "Child Overview", "module": "OVR", "stories": [
+    ["OVR-HOME-01", "See what needs me across all children", ["REQ-035","REQ-037","REQ-033"], ["UC-02"]],
+    ["OVR-CHILD-01", "View a child's summary", ["REQ-004","REQ-040"], ["UC-02"]],
+    ["OVR-GRADES-01", "View grades with teacher comments", ["REQ-005"], ["UC-02"]],
+    ["OVR-ABS-01", "View absences and their excuse status", ["REQ-006"], ["UC-02","UC-03"]],
+    ["OVR-CAL-01", "View timetable and school calendar", ["REQ-007"], ["UC-02"]],
+    ["OVR-DISP-01", "Dispute an absence or a grade", ["REQ-044"], ["UC-04"]]]},
+  "E3": {"name": "Absences & Excuses", "module": "ABS", "stories": [
+    ["ABS-EXCUSE-01", "Submit an absence excuse", ["REQ-008"], ["UC-03"]],
+    ["ABS-NOTICE-01", "Notify the school of a planned absence", ["REQ-010"], ["UC-03"]],
+    ["ABS-REVIEW-01", "Review excuses as the wakeela", ["REQ-009","REQ-038"], ["UC-03"]]]},
+  "E4": {"name": "Pickups & Visits", "module": "PCK", "stories": [
+    ["PCK-REQUEST-01", "Request an early pickup", ["REQ-011"], ["UC-06"]],
+    ["PCK-PASS-01", "Receive and show a pickup pass", ["REQ-012","REQ-045"], ["UC-06"]],
+    ["PCK-GATE-01", "Verify a pickup pass at the gate", ["REQ-039"], ["UC-06"]],
+    ["PCK-SLOT-01", "Book a school visit slot", ["REQ-013"], ["UC-07","UC-11"]]]},
+  "E5": {"name": "Formal Messaging & Meetings", "module": "MSG", "stories": [
+    ["MSG-THREAD-01", "Exchange formal messages about a child", ["REQ-014","REQ-015","REQ-046"], ["UC-07"]],
+    ["MSG-MEET-01", "Request and arrange a meeting", ["REQ-016"], ["UC-07"]],
+    ["MSG-ESC-01", "Escalate an unread urgent message", ["REQ-018"], ["UC-07"]],
+    ["MSG-NOTIF-01", "Manage notification preferences", ["REQ-043"], ["UC-07"]]]},
+  "E6": {"name": "Forms & Surveys", "module": "FRM", "stories": [
+    ["FRM-CREATE-01", "Create and publish a school form", ["REQ-019"], ["UC-10"]],
+    ["FRM-FILL-01", "Complete a school form", ["REQ-020"], ["UC-10"]],
+    ["FRM-TRACK-01", "Track completion and send reminders", ["REQ-021"], ["UC-10"]]]},
+  "E7": {"name": "Special Circumstances", "module": "CIR", "stories": [
+    ["CIR-DECLARE-01", "Declare a special circumstance", ["REQ-022"], ["UC-09"]],
+    ["CIR-REVIEW-01", "Review and verify declarations as the murshida", ["REQ-023","REQ-024"], ["UC-09"]]]},
+  "E8": {"name": "Behaviour & Counseling", "module": "CAS", "stories": [
+    ["CAS-RAISE-01", "Raise a concern about a student", ["REQ-025"], ["UC-08"]],
+    ["CAS-MANAGE-01", "Manage a counseling case", ["REQ-026","REQ-047"], ["UC-08"]]]},
+  "E9": {"name": "Teacher Console", "module": "TCH", "stories": [
+    ["TCH-ATT-01", "Record attendance per period", ["REQ-027"], ["UC-08"]],
+    ["TCH-GRADE-01", "Publish assignments and grades", ["REQ-028"], ["UC-08"]]]},
+  "E10": {"name": "Mudir Console", "module": "MUD", "stories": [
+    ["MUD-DASH-01", "Act on the exceptions dashboard", ["REQ-029"], ["UC-11"]],
+    ["MUD-ANN-01", "Publish an announcement", ["REQ-030"], ["UC-11"]],
+    ["MUD-ADMIN-01", "Manage staff roles and visit slots", ["REQ-031","REQ-034"], ["UC-11"]],
+    ["MUD-AUDIT-01", "Review the audit log", ["REQ-017"], ["UC-11"]],
+    ["MUD-RET-01", "Configure data retention", ["REQ-048"], ["UC-11"]]]}
+}

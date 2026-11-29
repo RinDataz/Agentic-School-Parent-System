@@ -22,6 +22,7 @@ jobs:
         run: |
           node scripts/trace.mjs --stage use-cases
           python3 scripts/build_docs.py
+          python3 scripts/stories.py render
       - name: Publish to Confluence
         env:
           JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
