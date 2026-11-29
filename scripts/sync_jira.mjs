@@ -54,6 +54,16 @@ async function upsert(label, fields) {
   return created.key;
 }
 
+// Guard: the target project must support Epics and Stories (a Jira Software project).
+if (!DRY) {
+  const proj = await jira('GET', `/rest/api/3/project/${JIRA_PROJECT}`);
+  const types = (proj.issueTypes ?? []).map((t) => t.name);
+  if (!types.includes('Epic') || !types.includes('Story')) {
+    console.log(`::warning::Project ${JIRA_PROJECT} has issue types [${types.join(', ')}], not Epic and Story. Skipping sync. Use a Jira Software (Scrum) project.`);
+    process.exit(0);
+  }
+}
+
 const epics = [...new Set(spec.requirements.map((r) => r.epic))];
 const epicKeys = {};
 for (const epic of epics) {

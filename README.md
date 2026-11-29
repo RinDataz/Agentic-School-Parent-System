@@ -13,13 +13,13 @@ Vulnerable students can even lose government support because a paper form carrie
 
 ## The solution
 - **Parent app** (mobile, Arabic-first): every child's status on one screen, absence excuses, early-pickup passes, school forms, confidential circumstance declarations, and formal messages with read receipts.
-- **School console:** separate views for the **teacher** (attendance, grades, concerns), the **murshida** (counseling cases, circumstance declarations) and the **mudir** (school dashboard, approvals, announcements, audit log).
+- **School console:** separate views for the **teacher** (classes, concerns, forms), the **wakeel shuoon al-tullab** (excuses, early-leave approvals), the **murshida** (counseling cases, confidential circumstance declarations), the **mudir** (exceptions dashboard, overrides, audit log) and the **gate attendant** (pickup pass verification).
 
 ## How it was built: an agentic delivery pipeline
 | Stage | Agent | Tools | Output | Gate |
 |---|---|---|---|---|
 | 1 Discovery | `discovery-analyst` | Web research, Google Drive | [Discovery brief](docs/01-discovery/discovery-brief.md) | ✅ |
-| 2 Requirements | `requirements-engineer` | Google Drive, Jira | [35 requirements](docs/02-requirements/requirements.md) | ⏳ |
+| 2 Requirements | `requirements-engineer` | Google Drive, Jira | [48 requirements](docs/02-requirements/requirements.md), [independently reviewed](docs/02-requirements/gate2-review.md) | ✅ |
 | 3 Use cases | `use-case-writer` | Google Drive, Jira | Use cases + Gherkin | |
 | 4 Design | `ux-designer` | Figma | Design system + mockups | |
 | 5 Prototype | `prototype-engineer` | Figma, GitHub | Working app | |
@@ -28,6 +28,12 @@ Vulnerable students can even lose government support because a paper form carrie
 Every artifact carries traceable IDs, so you can follow any line of code back to an interview:
 finding `F-04` → requirement `REQ-022` → use case → Figma frame → code → test.
 Gate decisions are recorded in the [gate log](docs/gates.md).
+
+## Automation
+| Workflow | Trigger | What it does |
+|---|---|---|
+| Quality gate | Every PR and push | Validates requirements: unique IDs, "shall" wording, evidence traceability, Must share at or below 60% |
+| Sync requirements to Jira | Requirements change on `main` | Upserts one epic per capability and one story per requirement, matched by label (no duplicates) |
 
 ## Repo map
 ```

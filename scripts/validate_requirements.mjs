@@ -15,7 +15,7 @@ for (const r of spec.requirements) {
   if (r.statement && !/\bshall\b/.test(r.statement)) errors.push(`${r.id}: statement must use "shall"`);
   if (!['Must', 'Should', 'Could', "Won't"].includes(r.priority)) errors.push(`${r.id}: bad priority ${r.priority}`);
   for (const role of r.roles ?? []) if (!spec.roles[role]) errors.push(`${r.id}: unknown role ${role}`);
-  for (const s of r.source ?? []) if (!/^(F|EXT|Q|REV)-\d{2}$|^(PRV|PAR|OPS)-\d{2}$/.test(s)) errors.push(`${r.id}: untraceable source ${s}`);
+  for (const s of r.source ?? []) if (!/^(F|EXT|Q|M|PRV|PAR|OPS)-\d{2}$/.test(s)) errors.push(`${r.id}: untraceable source ${s}`);
 }
 const must = spec.requirements.filter((r) => r.priority === 'Must').length;
 const share = must / spec.requirements.length;

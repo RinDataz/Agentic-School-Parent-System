@@ -19,7 +19,9 @@
     "CG": "Delegated caregiver (e.g. older sibling)",
     "TCH": "Teacher",
     "MUR": "Murshida / murshid (student counselor)",
-    "MUD": "Mudir (principal)"
+    "MUD": "Mudir (principal)",
+    "WKL": "Wakeel shuoon al-tullab (vice-principal for student affairs)",
+    "GATE": "Gate attendant"
   },
   "requirements": [
     {
@@ -45,10 +47,12 @@
       ],
       "priority": "Must",
       "source": [
-        "F-06"
+        "F-06",
+        "PRV-02",
+        "PAR-05"
       ],
-      "statement": "The system shall let a parent delegate a named caregiver, for a chosen child, a chosen permission (pickup, view) and a time window.",
-      "acceptance": "A caregiver with pickup permission for today can book a pickup. The same caregiver is refused tomorrow."
+      "statement": "The system shall let a parent delegate an adult caregiver, verified through the (simulated) national single sign-on, for a chosen child, a defined permission ('pickup', or 'view' = attendance, timetable and pickups only) and a time window, and shall notify the other guardian.",
+      "acceptance": "An unverified or under-18 caregiver can't be added. A verified caregiver with pickup permission for today can book a pickup, is refused tomorrow, and the other guardian is notified."
     },
     {
       "id": "REQ-003",
@@ -56,9 +60,11 @@
       "roles": [
         "PAR"
       ],
-      "priority": "Should",
+      "priority": "Must",
       "source": [
-        "F-06"
+        "F-06",
+        "PRV-02",
+        "PAR-05"
       ],
       "statement": "The system shall let a parent revoke a delegation at any time, and shall log who granted and revoked it.",
       "acceptance": "A revoked caregiver loses access immediately, and the audit log shows the grant and the revocation."
@@ -133,14 +139,16 @@
       "id": "REQ-009",
       "epic": "E3 Absences & excuses",
       "roles": [
+        "WKL",
         "MUD"
       ],
       "priority": "Must",
       "source": [
-        "F-02"
+        "F-02",
+        "OPS-01"
       ],
-      "statement": "The system shall let the mudir (or a delegated administrator) accept or reject an excuse with a reason, and shall notify the parent.",
-      "acceptance": "Accepting sets the status to 'Excused'. Rejecting needs a reason and notifies the parent."
+      "statement": "The system shall route each excuse to the wakeel shuoon al-tullab, who accepts or rejects it with a reason, shall let the mudir override with a logged reason, and shall notify the parent.",
+      "acceptance": "A new excuse lands in the wakeel's queue. Accepting sets 'Excused'. Rejecting needs a reason. A mudir override is logged with its reason."
     },
     {
       "id": "REQ-010",
@@ -160,15 +168,17 @@
       "epic": "E4 Pickups & visits",
       "roles": [
         "PAR",
-        "CG"
+        "CG",
+        "WKL"
       ],
       "priority": "Must",
       "source": [
         "F-02",
-        "F-06"
+        "F-06",
+        "OPS-01"
       ],
       "statement": "The system shall let a parent, or an authorized caregiver, request an early pickup for a child, with the date, time and reason.",
-      "acceptance": "The request appears in the school's 'Today's pickups' list with the requester's name."
+      "acceptance": "The request appears in the wakeel's 'Today's pickups' queue with the requester's name and is approved or rejected there."
     },
     {
       "id": "REQ-012",
@@ -176,14 +186,17 @@
       "roles": [
         "PAR",
         "CG",
-        "MUD"
+        "WKL",
+        "GATE"
       ],
-      "priority": "Should",
+      "priority": "Must",
       "source": [
-        "F-02"
+        "F-02",
+        "PRV-03",
+        "PAR-08"
       ],
-      "statement": "The system shall issue an approved pickup pass (a code with a QR) that the school gate can verify.",
-      "acceptance": "An approved pickup shows a pass with a unique code. Verifying the code in the school console marks the pickup 'Completed'."
+      "statement": "The system shall issue an approved pickup pass as a signed, single-use token bound to the child and the named collector, valid only in the approved window (at most 60 minutes), which the gate role verifies.",
+      "acceptance": "A valid pass shows the collector's name at the gate. A re-scan, an expired pass or a revoked pass is rejected and logged."
     },
     {
       "id": "REQ-013",
@@ -223,9 +236,11 @@
         "MUR",
         "MUD"
       ],
-      "priority": "Must",
+      "priority": "Should",
       "source": [
-        "F-03"
+        "F-03",
+        "OPS-04",
+        "PRV-08"
       ],
       "statement": "The system shall show staff when a parent has received and read a message, with timestamps.",
       "acceptance": "Message status moves from Sent to Delivered to Read, each with a time."
@@ -254,24 +269,29 @@
       ],
       "priority": "Must",
       "source": [
-        "F-03"
+        "F-03",
+        "PRV-07"
       ],
-      "statement": "The system shall keep a tamper-evident audit log of every school-to-parent contact attempt and response.",
-      "acceptance": "The audit log lists each message and meeting request with sender, time, read time and outcome. It can't be edited."
+      "statement": "The system shall keep a tamper-evident audit log of every school-to-parent contact, and of every read of circumstance, case and attachment records, every delegation, pass issue and scan, and every role change.",
+      "acceptance": "Each listed event appears in the log with actor and time. Entries can't be edited. Only the mudir can view the log."
     },
     {
       "id": "REQ-018",
       "epic": "E5 Formal messaging & meetings",
       "roles": [
         "TCH",
-        "MUR"
+        "MUR",
+        "WKL"
       ],
       "priority": "Should",
       "source": [
-        "F-03"
+        "F-03",
+        "PRV-04",
+        "OPS-05",
+        "PAR-02"
       ],
-      "statement": "The system shall escalate an urgent message that hasn't been read within a set time (default 4 hours) to the second guardian, and flag it to the sender.",
-      "acceptance": "An urgent message unread after the threshold shows 'Escalated', and the second guardian receives it."
+      "statement": "The system shall escalate an urgent message that hasn't been read within 4 school hours: to the other guardian (only if no restriction flag applies, and with the text 'Please contact the school', never the message body), and as a call task to the wakeel.",
+      "acceptance": "The escalation timer pauses outside school hours. The second guardian sees no message content. A restricted guardian is skipped. A call task appears for the wakeel."
     },
     {
       "id": "REQ-019",
@@ -283,10 +303,12 @@
       ],
       "priority": "Must",
       "source": [
-        "F-04"
+        "F-04",
+        "OPS-08",
+        "PRV-06"
       ],
-      "statement": "The system shall let staff create a form or survey (short text, choice, yes/no, date, file upload) with a deadline, and target a class, a grade or the whole school.",
-      "acceptance": "A form published to one class appears for every parent in that class."
+      "statement": "The system shall let staff create a form or survey (short text, choice, yes/no, date) with a deadline, targeting a class, a grade or the school. Forms reaching more than one class need wakeel or mudir approval. File-upload fields need a stated purpose.",
+      "acceptance": "A teacher's class form publishes immediately. A school-wide form stays 'Pending approval' until approved."
     },
     {
       "id": "REQ-020",
@@ -325,10 +347,11 @@
       ],
       "priority": "Must",
       "source": [
-        "F-04"
+        "F-04",
+        "PRV-01"
       ],
-      "statement": "The system shall provide a confidential circumstances declaration (e.g. orphan, parent deployed at the border, low income) with supporting documents.",
-      "acceptance": "A parent submits a declaration, and it appears only in the murshida's console."
+      "statement": "The system shall provide a confidential circumstances declaration (e.g. orphan, parent deployed at the border, low income), separate from general forms, with a purpose notice and explicit, withdrawable guardian consent.",
+      "acceptance": "The declaration can't be submitted without consent. When submitted, it appears only in the murshida's console. Withdrawing consent stops processing and is logged."
     },
     {
       "id": "REQ-023",
@@ -341,10 +364,11 @@
       "priority": "Must",
       "source": [
         "F-04",
-        "Q-02"
+        "Q-02",
+        "PRV-01"
       ],
-      "statement": "The system shall restrict circumstance details to the murshida, and show the mudir only aggregate counts. Teachers see only a 'needs care' flag, never the reason.",
-      "acceptance": "Tested per role: the murshida sees details, the mudir sees counts only, and the teacher sees only the flag."
+      "statement": "The system shall restrict circumstance details to the murshida. The mudir sees only school-level counts, hidden when below 5. Teachers see a 'needs care' flag only when the murshida enables it for them, never the reason.",
+      "acceptance": "Tested per role: the murshida sees details. The mudir sees counts, or '<5'. A teacher sees no flag unless it is enabled, and never the reason."
     },
     {
       "id": "REQ-024",
@@ -368,10 +392,11 @@
       ],
       "priority": "Must",
       "source": [
-        "F-03"
+        "F-03",
+        "PRV-05"
       ],
       "statement": "The system shall let a teacher raise a behaviour or academic concern about a student, which creates a case in the murshida's console.",
-      "acceptance": "A concern raised by a teacher appears as an open case for the murshida, with the teacher's note."
+      "acceptance": "A concern raised by a teacher appears as an open case for the murshida. The raising teacher can see the case status only, not the counseling notes."
     },
     {
       "id": "REQ-026",
@@ -394,11 +419,12 @@
       "roles": [
         "TCH"
       ],
-      "priority": "Must",
+      "priority": "Should",
       "source": [
-        "F-01"
+        "F-01",
+        "OPS-02"
       ],
-      "statement": "The system shall give a teacher their classes and rosters, and let them record attendance per period.",
+      "statement": "The system shall let a teacher record attendance per period in the pilot, synced to Noor as the official record.",
       "acceptance": "Marking a student absent for period 1 makes the absence visible to the parent."
     },
     {
@@ -423,10 +449,12 @@
       "priority": "Must",
       "source": [
         "F-03",
-        "F-04"
+        "F-04",
+        "OPS-07",
+        "PRV-08"
       ],
-      "statement": "The system shall give the mudir a school dashboard: today's attendance rate, pending excuses, today's pickups, open counseling cases, form completion, and parent response time.",
-      "acceptance": "The dashboard shows all six indicators from mock data, each linked to its list."
+      "statement": "The system shall give the mudir an exceptions dashboard: chronic absentees, excuses pending over 1 school day, staff replies past their expected time, overdue counseling cases, forms not returned before the deadline, and today's pickups. Each item links to its owner.",
+      "acceptance": "Each exception list is populated from mock data and links to the responsible role. No per-parent metrics are shown."
     },
     {
       "id": "REQ-030",
@@ -478,9 +506,10 @@
       ],
       "priority": "Should",
       "source": [
-        "F-07"
+        "F-07",
+        "PAR-06"
       ],
-      "statement": "The system shall offer an 'easy mode' with larger text and simplified navigation for older parents.",
+      "statement": "The system shall offer an easy mode for older parents: base text of at least 20px, short Arabic labels with icons, one row per child with a status, and at most 4 home actions.",
       "acceptance": "Turning on easy mode raises the base text size to at least 20px and keeps every task reachable."
     },
     {
@@ -495,10 +524,11 @@
       "priority": "Must",
       "source": [
         "Q-02",
-        "F-04"
+        "F-04",
+        "PRV-09"
       ],
-      "statement": "The system shall enforce role-based access, so that staff see only students in their school and teachers only their classes, following PDPL principles.",
-      "acceptance": "Tested: a teacher can't open a student outside their classes, and a parent can't open another family's child."
+      "statement": "The system shall enforce role-based access: parents see only their own children; caregivers see only what was delegated; teachers see only their classes; the gate sees only pass data; the wakeel sees no counseling details; the mudir sees no circumstance details. Staff access ends within 24 hours of a role change.",
+      "acceptance": "Each role's restriction is covered by a test, and a removed staff member is refused access."
     },
     {
       "id": "REQ-035",
@@ -508,10 +538,209 @@
       ],
       "priority": "Must",
       "source": [
-        "F-01"
+        "F-01",
+        "PAR-03"
       ],
-      "statement": "The system shall let a parent reach a child's full status within 30 seconds and 2 taps of opening the app.",
-      "acceptance": "Measured in an automated test and the usability test: 2 taps or fewer from home."
+      "statement": "The system shall show, on the home screen with zero taps, whether anything needs the parent across all their children, and shall let them act on any item in one tap.",
+      "acceptance": "A parent of 3 children in 2 schools sees every pending item, or 'All clear', on opening the app. Each item opens its action in one tap."
+    },
+    {
+      "id": "REQ-036",
+      "epic": "E1 Access & family",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Must",
+      "source": [
+        "PAR-01"
+      ],
+      "statement": "The system shall link two or more guardians to each child, each with their own sign-in, shared message threads and an individual read status.",
+      "acceptance": "The mother and the father both see a teacher's message, and staff see two separate read times."
+    },
+    {
+      "id": "REQ-037",
+      "epic": "E2 Child overview",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Must",
+      "source": [
+        "PAR-03"
+      ],
+      "statement": "The system shall show a cross-child home inbox of items needing parent action, sorted by deadline, with an 'all clear' state.",
+      "acceptance": "A parent of 3 children in 2 schools sees all pending items on one screen, or 'All clear'."
+    },
+    {
+      "id": "REQ-038",
+      "epic": "E3 Absences & excuses",
+      "roles": [
+        "WKL",
+        "MUD"
+      ],
+      "priority": "Must",
+      "source": [
+        "OPS-01"
+      ],
+      "statement": "The system shall provide a wakeel shuoon al-tullab role that by default approves or rejects excuses and early-leave requests, with mudir override.",
+      "acceptance": "New excuses and pickup requests land in the wakeel's queue. A mudir override is logged with its reason."
+    },
+    {
+      "id": "REQ-039",
+      "epic": "E4 Pickups & visits",
+      "roles": [
+        "GATE"
+      ],
+      "priority": "Must",
+      "source": [
+        "OPS-03",
+        "PRV-03"
+      ],
+      "statement": "The system shall provide a gate role with a scan-only screen showing the child's name and class and the named collector, and recording the handover.",
+      "acceptance": "A gate user can't open grades, messages or cases. A handover is logged with time and collector."
+    },
+    {
+      "id": "REQ-040",
+      "epic": "E2 Child overview",
+      "roles": [
+        "PAR",
+        "TCH",
+        "MUD"
+      ],
+      "priority": "Must",
+      "source": [
+        "OPS-02"
+      ],
+      "statement": "The system shall treat Noor as the system of record for attendance and grades (mocked in the prototype) and show the source and last sync time on every figure.",
+      "acceptance": "No attendance or grade figure appears without a 'Source: Noor · synced HH:MM' label."
+    },
+    {
+      "id": "REQ-041",
+      "epic": "NFR Privacy & security",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Must",
+      "source": [
+        "PRV-01",
+        "M-01"
+      ],
+      "statement": "The system shall show guardians an Arabic-first privacy notice before first use, record consent with time and version for consent-based purposes, and allow consent to be withdrawn.",
+      "acceptance": "First sign-in shows the notice. Consent is stored with its version. Withdrawal is logged."
+    },
+    {
+      "id": "REQ-042",
+      "epic": "NFR Privacy & security",
+      "roles": [
+        "PAR",
+        "WKL",
+        "MUD"
+      ],
+      "priority": "Must",
+      "source": [
+        "M-02",
+        "PRV-04"
+      ],
+      "statement": "The system shall hold a guardian and custody record per child, with school-entered restriction flags (no contact, no pickup), enforced in messaging, escalation, delegation and pickup.",
+      "acceptance": "A guardian flagged 'no pickup' can't request a pickup or appear on a pass, and the attempt is logged."
+    },
+    {
+      "id": "REQ-043",
+      "epic": "E5 Formal messaging & meetings",
+      "roles": [
+        "PAR"
+      ],
+      "priority": "Should",
+      "source": [
+        "PAR-02"
+      ],
+      "statement": "The system shall classify notifications as Urgent, Action or Info, deliver Info as a daily digest, and honour parent quiet hours except for Urgent.",
+      "acceptance": "5 announcements produce 1 digest. An urgent message pushes during quiet hours."
+    },
+    {
+      "id": "REQ-044",
+      "epic": "E2 Child overview",
+      "roles": [
+        "PAR",
+        "TCH",
+        "WKL"
+      ],
+      "priority": "Should",
+      "source": [
+        "PAR-04"
+      ],
+      "statement": "The system shall let a parent dispute an absence or a grade, require a staff response within 3 school days, and show the outcome.",
+      "acceptance": "A disputed absence shows 'Under review', then 'Corrected' or 'Upheld' with a reason."
+    },
+    {
+      "id": "REQ-045",
+      "epic": "E4 Pickups & visits",
+      "roles": [
+        "PAR",
+        "CG"
+      ],
+      "priority": "Should",
+      "source": [
+        "PAR-07"
+      ],
+      "statement": "The system shall display an approved pickup pass and the last-synced child status without connectivity.",
+      "acceptance": "In airplane mode the pass shows, and the status shows its 'updated at' time."
+    },
+    {
+      "id": "REQ-046",
+      "epic": "E5 Formal messaging & meetings",
+      "roles": [
+        "TCH",
+        "MUR",
+        "PAR"
+      ],
+      "priority": "Should",
+      "source": [
+        "OPS-04"
+      ],
+      "statement": "The system shall queue non-urgent parent messages sent outside staff office hours and tell the parent when to expect a reply.",
+      "acceptance": "A message sent at 21:00 doesn't notify the teacher, and the parent sees the expected reply time."
+    },
+    {
+      "id": "REQ-047",
+      "epic": "E8 Behaviour & counseling",
+      "roles": [
+        "MUR"
+      ],
+      "priority": "Should",
+      "source": [
+        "OPS-06",
+        "PRV-05"
+      ],
+      "statement": "The system shall let the murshida set case priority, assign time-limited deputy cover and record referrals, and shall flag overdue cases.",
+      "acceptance": "A high-priority case with no update for 7 days is flagged. Deputy access ends when the cover period ends."
+    },
+    {
+      "id": "REQ-048",
+      "epic": "NFR Privacy & security",
+      "roles": [
+        "MUD"
+      ],
+      "priority": "Should",
+      "source": [
+        "M-03"
+      ],
+      "statement": "The system shall delete or anonymise attachments, declarations, cases, messages and passes when their configured retention period ends.",
+      "acceptance": "With a mock clock, an excuse attachment is purged after its retention period, and the purge is logged."
     }
+  ],
+  "version": "1.1",
+  "deferred": [
+    "Official document requests (PAR, REQ-N08)",
+    "Voice-note replies (REQ-N09)",
+    "Ministry reporting export (OPS-10)",
+    "Data-subject request tracking (M-04)",
+    "Excuse appeals (REQ-N05)",
+    "Gendered labels for boys' and girls' schools (OPS-09)"
+  ],
+  "openVerification": [
+    "V-01 Wakeel approves excuses and early leave",
+    "V-02 Counselor's current official title",
+    "V-03 Do Noor or Tawakkalna already offer e-excuses?",
+    "V-04 Is circumstance data 'sensitive' under PDPL?"
   ]
 }
