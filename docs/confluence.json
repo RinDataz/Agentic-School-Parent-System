@@ -1,0 +1,50 @@
+{
+  "space": "MADR",
+  "pages": [
+    {
+      "title": "Project Gate Log",
+      "source": "docs/gates.md"
+    },
+    {
+      "title": "01 · Discovery Brief",
+      "source": "docs/01-discovery/discovery-brief.md"
+    },
+    {
+      "title": "01 · Desk Research",
+      "source": "docs/01-discovery/desk-research.md",
+      "parent": "01 · Discovery Brief"
+    },
+    {
+      "title": "02 · Requirements Specification",
+      "source": "docs/02-requirements/requirements.md"
+    },
+    {
+      "title": "02 · Gate 2 Independent Review",
+      "source": "docs/02-requirements/gate2-review.md",
+      "parent": "02 · Requirements Specification"
+    },
+    {
+      "title": "03 · User Stories",
+      "source": "docs/03-use-cases/user-stories.md"
+    },
+    {
+      "title": "03 · Use Cases",
+      "source": "docs/03-use-cases/README.md"
+    },
+    {
+      "title": "03 · Traceability Matrix",
+      "source": "docs/03-use-cases/traceability.md",
+      "parent": "03 · Use Cases"
+    },
+    {
+      "title": "03 · Gate 3 Decisions to Confirm",
+      "source": "docs/03-use-cases/gate3-decisions.md",
+      "parent": "03 · Use Cases"
+    },
+    {
+      "glob": "docs/03-use-cases/UC-*.md",
+      "parent": "03 · Use Cases",
+      "attachFeature": "docs/03-use-cases/features/{UC}.feature"
+    }
+  ]
+}

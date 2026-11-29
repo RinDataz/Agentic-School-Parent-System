@@ -20,7 +20,7 @@ Vulnerable students can even lose government support because a paper form carrie
 |---|---|---|---|---|
 | 1 Discovery | `discovery-analyst` | Web research, Google Drive | [Discovery brief](docs/01-discovery/discovery-brief.md) | ✅ |
 | 2 Requirements | `requirements-engineer` | Google Drive, Jira | [48 requirements](docs/02-requirements/requirements.md), [independently reviewed](docs/02-requirements/gate2-review.md) | ✅ |
-| 3 Use cases | `use-case-writer` | Google Drive, Jira | Use cases + Gherkin | |
+| 3 Use cases | `use-case-writer` ×3 in parallel | Confluence, Jira | [11 use cases, 70 scenarios, 48 user stories](docs/03-use-cases/README.md) | ⏳ |
 | 4 Design | `ux-designer` | Figma | Design system + mockups | |
 | 5 Prototype | `prototype-engineer` | Figma, GitHub | Working app | |
 | 6 Testing | `qa-engineer` | Playwright, GitHub Actions, Jira | Tests + results | |
@@ -32,8 +32,9 @@ Gate decisions are recorded in the [gate log](docs/gates.md).
 ## Automation
 | Workflow | Trigger | What it does |
 |---|---|---|
-| Quality gate | Every PR and push | Validates requirements: unique IDs, "shall" wording, evidence traceability, Must share at or below 60% |
+| Quality gate | Every PR and push | Validates requirements (unique IDs, "shall" wording, evidence traceability, Must share at or below 60%) and checks that every requirement has a use case and an acceptance scenario |
 | Sync requirements to Jira | Requirements change on `main` | Upserts one epic per capability and one story per requirement, matched by label (no duplicates) |
+| Publish docs to Confluence | Any `docs/` change on `main` | Mirrors every project document into the Confluence space, and skips unchanged pages using a content hash |
 
 ## Repo map
 ```

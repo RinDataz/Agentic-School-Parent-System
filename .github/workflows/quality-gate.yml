@@ -16,5 +16,7 @@ jobs:
           node-version: 22
       - name: Validate requirements
         run: node scripts/validate_requirements.mjs
+      - name: Traceability (every requirement has a use case and a scenario)
+        run: node scripts/trace.mjs --stage use-cases
       - name: Jira sync preview
         run: node scripts/sync_jira.mjs --dry-run
