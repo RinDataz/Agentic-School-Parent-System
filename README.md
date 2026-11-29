@@ -21,7 +21,7 @@ Vulnerable students can even lose government support because a paper form carrie
 | 1 Discovery | `discovery-analyst` | Web research, Google Drive | [Discovery brief](docs/01-discovery/discovery-brief.md) | ✅ |
 | 2 Requirements | `requirements-engineer` | Google Drive, Jira | [48 requirements](docs/02-requirements/requirements.md), [independently reviewed](docs/02-requirements/gate2-review.md) | ✅ |
 | 3 Use cases & stories | `use-case-writer` ×3, story writers ×3, `review-board` | Confluence, Jira | [11 use cases, 70 scenarios](docs/03-use-cases/README.md), [35 user stories, 343 acceptance criteria](docs/03-use-cases/user-stories/README.md), [66 logged decisions](docs/03-use-cases/decision-log.md) | ✅ |
-| 4 Design | `ux-designer` | Figma | Design system + mockups | |
+| 4 Design | `ux-designer` | Figma | [Identity, design system, 10 screens](docs/04-design/design-spec.md) · [tokens](design/tokens.css) | ⏳ |
 | 5 Prototype | `prototype-engineer` | Figma, GitHub | Working app | |
 | 6 Testing | `qa-engineer` | Playwright, GitHub Actions, Jira | Tests + results | |
 
@@ -43,6 +43,7 @@ pipeline/    stage definitions
 agents/      agent definitions for each stage
 skills/      reusable skills the agents load
 scripts/     automation (document rendering, traceability)
+design/      design tokens exported from Figma (CSS + JSON)
 app/         the prototype (from stage 5)
 tests/       automated tests (from stage 6)
 ```

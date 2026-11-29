@@ -60,6 +60,10 @@
       "glob": "docs/03-use-cases/UC-*.md",
       "parent": "03 · Use Cases",
       "attachFeature": "docs/03-use-cases/features/{UC}.feature"
+    },
+    {
+      "title": "04 · Design Specification",
+      "source": "docs/04-design/design-spec.md"
     }
   ]
 }
