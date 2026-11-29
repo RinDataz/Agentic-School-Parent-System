@@ -1,0 +1,366 @@
+{
+  "stories": {
+    "REQ-001": {
+      "title": "One sign-in for all my children",
+      "story": "As a parent, I want to sign in once and see all my children in government schools, so that I don't juggle separate logins for each child.",
+      "criteria": [
+        "After sign-in, a parent with 3 children sees 3 child cards without any further login."
+      ]
+    },
+    "REQ-002": {
+      "title": "Delegate a verified caregiver",
+      "story": "As a parent, I want to give a verified adult caregiver limited, time-boxed permission for one child, so that someone I trust can do pickups when I can't, without getting full access.",
+      "criteria": [
+        "An unverified or under-18 caregiver can't be added.",
+        "A verified caregiver with pickup permission for today can book a pickup, is refused tomorrow, and the other guardian is notified."
+      ]
+    },
+    "REQ-003": {
+      "title": "Revoke a delegation instantly",
+      "story": "As a parent, I want to revoke a caregiver's access at any time, so that I stay in control if plans or circumstances change.",
+      "criteria": [
+        "A revoked caregiver loses access immediately, and the audit log shows the grant and the revocation."
+      ]
+    },
+    "REQ-004": {
+      "title": "Child summary on one screen",
+      "story": "As a parent, I want today's attendance, unexcused absences, latest grades and this week's assignments on one screen, so that I know how my child is doing without asking them.",
+      "criteria": [
+        "The child summary shows all four sections from mock data, with no navigation to another app."
+      ]
+    },
+    "REQ-005": {
+      "title": "Grades with teacher comments",
+      "story": "As a parent, I want to see grades per subject with the teacher's comment, so that I understand the number and not just see it.",
+      "criteria": [
+        "The grades view lists every subject and shows a teacher comment where the data has one."
+      ]
+    },
+    "REQ-006": {
+      "title": "Absences with excuse status",
+      "story": "As a parent, I want each absence listed with its excuse status, so that I know which ones still need action.",
+      "criteria": [
+        "The absence list shows a status badge for each absence."
+      ]
+    },
+    "REQ-007": {
+      "title": "Timetable and school calendar",
+      "story": "As a parent, I want my child's weekly timetable and the school calendar, so that I can plan around exams and events.",
+      "criteria": [
+        "The timetable shows 5 days, and the calendar shows upcoming exam dates."
+      ]
+    },
+    "REQ-008": {
+      "title": "Submit an absence excuse",
+      "story": "As a parent, I want to submit an excuse with a reason and a photo of the medical report, so that I don't have to visit the school to excuse an absence.",
+      "criteria": [
+        "After submission, the absence status changes to 'Excuse submitted' and the school sees the excuse in its queue."
+      ]
+    },
+    "REQ-009": {
+      "title": "Wakeel decides on excuses",
+      "story": "As the wakeel, I want to accept or reject excuses with a reason (with the mudir able to override), so that absences are resolved quickly and fairly.",
+      "criteria": [
+        "A new excuse lands in the wakeel's queue.",
+        "Accepting sets 'Excused'.",
+        "Rejecting needs a reason.",
+        "A mudir override is logged with its reason."
+      ]
+    },
+    "REQ-010": {
+      "title": "Notify a planned absence",
+      "story": "As a parent, I want to tell the school in advance about a planned absence, so that the teacher isn't surprised and it's handled ahead of time.",
+      "criteria": [
+        "A future-dated absence notice appears on the teacher's roster for that day."
+      ]
+    },
+    "REQ-011": {
+      "title": "Request an early pickup",
+      "story": "As a parent or authorised caregiver, I want to request an early pickup with a time and reason, so that the school is ready when I arrive.",
+      "criteria": [
+        "The request appears in the wakeel's 'Today's pickups' queue with the requester's name and is approved or rejected there."
+      ]
+    },
+    "REQ-012": {
+      "title": "Secure single-use pickup pass",
+      "story": "As a parent, I want a secure pass tied to the named collector and time window, so that only the right person can take my child.",
+      "criteria": [
+        "A valid pass shows the collector's name at the gate.",
+        "A re-scan, an expired pass or a revoked pass is rejected and logged."
+      ]
+    },
+    "REQ-013": {
+      "title": "Book a school visit slot",
+      "story": "As a parent, I want to book a visit from the slots the school publishes, so that I don't wait or arrive at the wrong time.",
+      "criteria": [
+        "A parent books an available slot, and the slot is no longer offered to others."
+      ]
+    },
+    "REQ-014": {
+      "title": "Formal message threads per child",
+      "story": "As a teacher, I want formal message threads per child and topic, so that communication with parents is clear and on record.",
+      "criteria": [
+        "A teacher sends a message about a child, and the parent sees it in that child's thread."
+      ]
+    },
+    "REQ-015": {
+      "title": "Delivery and read receipts",
+      "story": "As school staff, I want to see when a parent received and read a message, so that I know my message got through.",
+      "criteria": [
+        "Message status moves from Sent to Delivered to Read, each with a time."
+      ]
+    },
+    "REQ-016": {
+      "title": "Meeting requests with proposed times",
+      "story": "As school staff, I want to propose meeting times that the parent can accept, change or decline, so that meetings get arranged without phone tag.",
+      "criteria": [
+        "Accepting a proposed time creates a confirmed meeting on both sides."
+      ]
+    },
+    "REQ-017": {
+      "title": "Tamper-evident audit log",
+      "story": "As the mudir, I want a tamper-evident log of contacts and sensitive-record access, so that the school can prove what happened and who saw what.",
+      "criteria": [
+        "Each listed event appears in the log with actor and time.",
+        "Entries can't be edited.",
+        "Only the mudir can view the log."
+      ]
+    },
+    "REQ-018": {
+      "title": "Privacy-safe urgent escalation",
+      "story": "As a teacher, I want an unread urgent message to escalate within school hours to the other guardian and the wakeel without exposing its content, so that urgent issues reach someone without breaching privacy.",
+      "criteria": [
+        "The escalation timer pauses outside school hours.",
+        "The second guardian sees no message content.",
+        "A restricted guardian is skipped.",
+        "A call task appears for the wakeel."
+      ]
+    },
+    "REQ-019": {
+      "title": "Create targeted forms with approval",
+      "story": "As school staff, I want to create a form for a class, grade or school, with wide forms approved first, so that I can collect information without flooding parents.",
+      "criteria": [
+        "A teacher's class form publishes immediately.",
+        "A school-wide form stays 'Pending approval' until approved."
+      ]
+    },
+    "REQ-020": {
+      "title": "Complete school forms in the app",
+      "story": "As a parent, I want to fill in school forms in the app before the deadline, so that nothing depends on a paper my child might lose.",
+      "criteria": [
+        "A submitted form shows 'Submitted' to the parent and counts toward completion for the school."
+      ]
+    },
+    "REQ-021": {
+      "title": "Track form completion and remind",
+      "story": "As school staff, I want a live completion rate and one-tap reminders to non-responders, so that I reach 100% without chasing families.",
+      "criteria": [
+        "Completion shows X of Y.",
+        "Sending a reminder notifies only the non-responders."
+      ]
+    },
+    "REQ-022": {
+      "title": "Confidential circumstance declaration",
+      "story": "As a parent, I want to declare a special circumstance confidentially with clear consent, so that my child gets the support they're entitled to.",
+      "criteria": [
+        "The declaration can't be submitted without consent.",
+        "When submitted, it appears only in the murshida's console.",
+        "Withdrawing consent stops processing and is logged."
+      ]
+    },
+    "REQ-023": {
+      "title": "Need-to-know access to circumstances",
+      "story": "As the murshida, I want circumstance details visible only to me, with counts or flags for others, so that vulnerable children are protected from stigma.",
+      "criteria": [
+        "Tested per role: the murshida sees details.",
+        "The mudir sees counts, or '<5'.",
+        "A teacher sees no flag unless it is enabled, and never the reason."
+      ]
+    },
+    "REQ-024": {
+      "title": "Verify declarations and record support",
+      "story": "As the murshida, I want to verify declarations and record support provided, so that care is documented and followed through.",
+      "criteria": [
+        "A verified declaration shows its status and support entries with dates."
+      ]
+    },
+    "REQ-025": {
+      "title": "Teacher raises a concern",
+      "story": "As a teacher, I want to raise a behaviour or academic concern that opens a case for the murshida, so that issues are handled early.",
+      "criteria": [
+        "A concern raised by a teacher appears as an open case for the murshida.",
+        "The raising teacher can see the case status only, not the counseling notes."
+      ]
+    },
+    "REQ-026": {
+      "title": "Manage a case and update parents",
+      "story": "As the murshida, I want to manage a case's status and share progress updates with the parent, so that families know their child is improving.",
+      "criteria": [
+        "Each status change is time-stamped, and a shared update appears in the parent's child thread."
+      ]
+    },
+    "REQ-027": {
+      "title": "Record attendance per period (pilot)",
+      "story": "As a teacher, I want to record attendance per period during the pilot, synced to Noor, so that parents see absences the same day.",
+      "criteria": [
+        "Marking a student absent for period 1 makes the absence visible to the parent."
+      ]
+    },
+    "REQ-028": {
+      "title": "Publish assignments and grades",
+      "story": "As a teacher, I want to publish assignments and grades with comments, so that parents see progress with context.",
+      "criteria": [
+        "A published grade with a comment appears in the parent's grades view."
+      ]
+    },
+    "REQ-029": {
+      "title": "Exceptions dashboard",
+      "story": "As the mudir, I want a dashboard of exceptions that need action, each linked to its owner, so that I spend time on what's going wrong.",
+      "criteria": [
+        "Each exception list is populated from mock data and links to the responsible role.",
+        "No per-parent metrics are shown."
+      ]
+    },
+    "REQ-030": {
+      "title": "Targeted announcements with read rate",
+      "story": "As the mudir, I want to publish announcements to the school, a grade or a class and see their read rate, so that important news reaches families.",
+      "criteria": [
+        "An announcement reaches the targeted parents and shows a read rate."
+      ]
+    },
+    "REQ-031": {
+      "title": "Manage staff roles and visit slots",
+      "story": "As the mudir, I want to manage staff roles and publish visit slots, so that the console reflects how my school actually runs.",
+      "criteria": [
+        "Published slots become bookable in the parent app."
+      ]
+    },
+    "REQ-032": {
+      "title": "Arabic-first, accessible experience",
+      "story": "As any user, I want an Arabic-first, right-to-left and accessible interface with an English option, so that everyone can use it comfortably.",
+      "criteria": [
+        "Every screen renders correctly in RTL Arabic and LTR English.",
+        "An automated accessibility scan reports no serious violations."
+      ]
+    },
+    "REQ-033": {
+      "title": "Easy mode for older parents",
+      "story": "As an older parent, I want larger text, simple Arabic labels with icons and a short home screen, so that I can manage my children's school life on my own.",
+      "criteria": [
+        "Turning on easy mode raises the base text size to at least 20px and keeps every task reachable."
+      ]
+    },
+    "REQ-034": {
+      "title": "Role-based access",
+      "story": "As a guardian, I want each role to see only what it needs, so that my family's data is protected.",
+      "criteria": [
+        "Each role's restriction is covered by a test, and a removed staff member is refused access."
+      ]
+    },
+    "REQ-035": {
+      "title": "Zero-tap status",
+      "story": "As a working parent, I want to see on opening the app whether anything needs me, across all my children, so that I get peace of mind in seconds.",
+      "criteria": [
+        "A parent of 3 children in 2 schools sees every pending item, or 'All clear', on opening the app.",
+        "Each item opens its action in one tap."
+      ]
+    },
+    "REQ-036": {
+      "title": "Two guardians per child",
+      "story": "As a mother who isn't the registered guardian, I want my own sign-in linked to my children, so that I'm not dependent on my husband's account.",
+      "criteria": [
+        "The mother and the father both see a teacher's message, and staff see two separate read times."
+      ]
+    },
+    "REQ-037": {
+      "title": "Cross-child home inbox",
+      "story": "As a parent of several children, I want one inbox of everything needing my action, so that I don't check each child separately.",
+      "criteria": [
+        "A parent of 3 children in 2 schools sees all pending items on one screen, or 'All clear'."
+      ]
+    },
+    "REQ-038": {
+      "title": "Wakeel approval queue",
+      "story": "As the wakeel, I want excuses and early-leave requests in my queue by default, so that the mudir's time goes to escalations only.",
+      "criteria": [
+        "New excuses and pickup requests land in the wakeel's queue.",
+        "A mudir override is logged with its reason."
+      ]
+    },
+    "REQ-039": {
+      "title": "Gate verification screen",
+      "story": "As the gate attendant, I want a scan-only screen showing the child and the named collector, so that I hand children over safely.",
+      "criteria": [
+        "A gate user can't open grades, messages or cases.",
+        "A handover is logged with time and collector."
+      ]
+    },
+    "REQ-040": {
+      "title": "Noor as system of record",
+      "story": "As a teacher, I want attendance and grades read from Noor with a sync time, so that I never enter data twice and parents see matching figures.",
+      "criteria": [
+        "No attendance or grade figure appears without a 'Source: Noor · synced HH:MM' label."
+      ]
+    },
+    "REQ-041": {
+      "title": "Privacy notice and consent",
+      "story": "As a guardian, I want a clear privacy notice and control over my consent, so that I know how my family's data is used.",
+      "criteria": [
+        "First sign-in shows the notice.",
+        "Consent is stored with its version.",
+        "Withdrawal is logged."
+      ]
+    },
+    "REQ-042": {
+      "title": "Custody restrictions enforced",
+      "story": "As the wakeel, I want restriction flags (no contact, no pickup) enforced everywhere, so that court-ordered limits protect the child.",
+      "criteria": [
+        "A guardian flagged 'no pickup' can't request a pickup or appear on a pass, and the attempt is logged."
+      ]
+    },
+    "REQ-043": {
+      "title": "Notification tiers and quiet hours",
+      "story": "As a working parent, I want urgent, action and info notifications with a daily digest and quiet hours, so that I'm informed without being overwhelmed.",
+      "criteria": [
+        "5 announcements produce 1 digest.",
+        "An urgent message pushes during quiet hours."
+      ]
+    },
+    "REQ-044": {
+      "title": "Dispute an absence or grade",
+      "story": "As a parent, I want to dispute a wrong absence or grade and see the outcome, so that mistakes are corrected without a school visit.",
+      "criteria": [
+        "A disputed absence shows 'Under review', then 'Corrected' or 'Upheld' with a reason."
+      ]
+    },
+    "REQ-045": {
+      "title": "Offline pass and status",
+      "story": "As a caregiver at the school gate, I want the pickup pass to work offline, so that a weak signal never blocks a pickup.",
+      "criteria": [
+        "In airplane mode the pass shows, and the status shows its 'updated at' time."
+      ]
+    },
+    "REQ-046": {
+      "title": "Staff office hours",
+      "story": "As a teacher, I want messages outside office hours queued, with parents told when to expect a reply, so that I have boundaries and parents have clarity.",
+      "criteria": [
+        "A message sent at 21:00 doesn't notify the teacher, and the parent sees the expected reply time."
+      ]
+    },
+    "REQ-047": {
+      "title": "Case priority, cover and referrals",
+      "story": "As the murshida, I want case priorities, deputy cover and referrals, so that no student falls through the cracks when I'm away.",
+      "criteria": [
+        "A high-priority case with no update for 7 days is flagged.",
+        "Deputy access ends when the cover period ends."
+      ]
+    },
+    "REQ-048": {
+      "title": "Retention and purge",
+      "story": "As the mudir, I want sensitive data purged when its retention period ends, so that the school keeps only what it needs.",
+      "criteria": [
+        "With a mock clock, an excuse attachment is purged after its retention period, and the purge is logged."
+      ]
+    }
+  }
+}
