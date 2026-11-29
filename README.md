@@ -1,1 +1,40 @@
-# Agentic-School-Parent-System
+# Agentic School–Parent System
+
+**A Madrasati redesign, delivered end to end by a team of AI agents with a human approving every stage.**
+
+> Independent concept project. It is not affiliated with, endorsed by or connected to the Saudi Ministry of Education.
+> Madrasati, Noor and Tawakkalna are referenced only to describe today's experience. All data in this repo is fictional.
+
+## The problem
+Parents of children in Saudi government schools juggle Noor, Madrasati, Tawakkalna and WhatsApp or Telegram groups, and routine tasks still end in a school visit.
+Schools have the mirror-image problem: teachers and the murshida (student counselor) have no formal, recorded way to reach a parent quickly.
+Vulnerable students can even lose government support because a paper form carried home by a child never came back.
+[Read the discovery brief →](docs/01-discovery/discovery-brief.md)
+
+## The solution
+- **Parent app** (mobile, Arabic-first): every child's status on one screen, absence excuses, early-pickup passes, school forms, confidential circumstance declarations, and formal messages with read receipts.
+- **School console:** separate views for the **teacher** (attendance, grades, concerns), the **murshida** (counseling cases, circumstance declarations) and the **mudir** (school dashboard, approvals, announcements, audit log).
+
+## How it was built: an agentic delivery pipeline
+| Stage | Agent | Tools | Output | Gate |
+|---|---|---|---|---|
+| 1 Discovery | `discovery-analyst` | Web research, Google Drive | [Discovery brief](docs/01-discovery/discovery-brief.md) | ✅ |
+| 2 Requirements | `requirements-engineer` | Google Drive, Jira | [35 requirements](docs/02-requirements/requirements.md) | ⏳ |
+| 3 Use cases | `use-case-writer` | Google Drive, Jira | Use cases + Gherkin | |
+| 4 Design | `ux-designer` | Figma | Design system + mockups | |
+| 5 Prototype | `prototype-engineer` | Figma, GitHub | Working app | |
+| 6 Testing | `qa-engineer` | Playwright, GitHub Actions, Jira | Tests + results | |
+
+Every artifact carries traceable IDs, so you can follow any line of code back to an interview:
+finding `F-04` → requirement `REQ-022` → use case → Figma frame → code → test.
+Gate decisions are recorded in the [gate log](docs/gates.md).
+
+## Repo map
+```
+docs/        stage outputs (discovery → testing) and the gate log
+pipeline/    stage definitions
+.claude/     agent definitions for each stage
+scripts/     automation (document rendering, traceability)
+app/         the prototype (from stage 5)
+tests/       automated tests (from stage 6)
+```

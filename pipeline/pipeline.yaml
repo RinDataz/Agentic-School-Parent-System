@@ -1,0 +1,39 @@
+# Delivery pipeline: six stages, each run by a specialist agent and closed by a human gate.
+project: Madrasati Redesign (independent concept)
+
+stages:
+  - id: discovery
+    agent: discovery-analyst
+    tools: [web-search, google-drive]
+    outputs: [docs/01-discovery/discovery-brief.md, "Drive: 01 · Discovery Brief"]
+    gate: { approver: Project sponsor, status: approved }
+
+  - id: requirements
+    agent: requirements-engineer
+    tools: [google-drive, jira]
+    outputs: [docs/02-requirements/requirements.json, "Drive: 02 · Requirements Specification", "Jira: epics + stories"]
+    gate: { approver: Project sponsor, status: pending }
+
+  - id: use-cases
+    agent: use-case-writer
+    tools: [google-drive, jira]
+    outputs: [docs/03-use-cases/, "Drive: 03 · Use Cases", "Jira: acceptance criteria on stories"]
+    gate: { approver: Project sponsor, status: not-started }
+
+  - id: design
+    agent: ux-designer
+    tools: [figma]
+    outputs: ["Figma: design system + parent app + school console", docs/04-design/design-spec.md]
+    gate: { approver: Project sponsor, status: not-started }
+
+  - id: prototype
+    agent: prototype-engineer
+    tools: [figma, github]
+    outputs: [app/, "Pull requests"]
+    gate: { approver: Tech review (PR), status: not-started }
+
+  - id: testing
+    agent: qa-engineer
+    tools: [playwright, github-actions, jira]
+    outputs: [tests/, docs/06-testing/traceability.md, docs/06-testing/results.md]
+    gate: { approver: Project sponsor (release), status: not-started }
