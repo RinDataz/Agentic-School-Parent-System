@@ -5,13 +5,14 @@ test.describe("E4 Pickups · PCK-REQUEST-01 / PCK-PASS-01", () => {
   test("PCK-REQUEST-01 AC-H1 · a request lands in 'Today's pickups' with requester, collector, child and time, and can be approved", async ({ page }) => {
     const { phone, school } = await open(page);
     await requestPickup(page, { collector: "sara" });
-    await expect(phone.getByRole("heading", { name: "With the deputy" })).toBeVisible();
+    await expect(phone).toContainText("In review");
     await page.click("[data-act=ctab][data-arg=pickups]");
     const item = school.getByTestId("q-p-lama");
-    await expect(item).toContainText("Lama Khalid · 5/2");
+    await expect(item).toContainText("Lama Khalid");
+    await expect(item).toContainText("5/2");
     await expect(item).toContainText("11:00");
     await expect(item).toContainText("Collector: Sara (caregiver)");
-    await expect(item).toContainText("Requested by Noura (mother)");
+    await expect(item).toContainText("Noura (mother)");
     await item.getByRole("button", { name: "Approve" }).click();
     await expect(school.getByTestId("q-p-lama")).toHaveCount(0);
   });
@@ -24,7 +25,7 @@ test.describe("E4 Pickups · PCK-REQUEST-01 / PCK-PASS-01", () => {
     await item.getByRole("button", { name: "Reject" }).click();
     await item.getByRole("textbox").fill("Maths exam in period 4. Please request 12:00 instead.");
     await item.getByRole("button", { name: "Confirm rejection" }).click();
-    await expect(phone).toContainText("Pickup not approved");
+    await expect(phone).toContainText("Pickup rejected");
     await expect(phone).toContainText("Maths exam in period 4. Please request 12:00 instead.");
     await expect(phone.getByTestId("pass")).toHaveCount(0);
   });
@@ -33,7 +34,7 @@ test.describe("E4 Pickups · PCK-REQUEST-01 / PCK-PASS-01", () => {
     const { phone, school } = await open(page);
     await page.click("[data-act=tab][data-arg=pickup]");
     await page.click("[data-act=pk-send]");
-    await expect(phone.getByRole("alert")).toHaveText("Choose a time, a collector and a reason");
+    await expect(phone.getByRole("alert")).toHaveText("Complete all fields");
     await page.click("[data-act=ctab][data-arg=pickups]");
     await expect(school.getByTestId("q-p-lama")).toHaveCount(0);
   });
@@ -41,19 +42,19 @@ test.describe("E4 Pickups · PCK-REQUEST-01 / PCK-PASS-01", () => {
   test("PCK-REQUEST-01 · routing: Faisal's pickup goes to his own school, never to Al-Yasmeen staff", async ({ page }) => {
     const { phone, school } = await open(page);
     await requestPickup(page, { child: "faisal" });
-    await expect(phone).toContainText("Your request went to the deputy at Al-Fajr Intermediate.");
+    await expect(phone).toContainText("Sent to Al-Fajr Intermediate");
     await page.click("[data-act=ctab][data-arg=pickups]");
     await expect(school).not.toContainText("Faisal");
   });
 
-  test("PCK-PASS-01 AC-H1 AC-U1 · the approved pass has a window of at most 60 minutes and shows 'Valid from' before it starts, QR visible", async ({ page }) => {
+  test("PCK-PASS-01 AC-H1 AC-U1 · the approved pass has a window of at most 60 minutes and shows 'Starts' before it starts, QR visible", async ({ page }) => {
     const { phone, school } = await open(page);
     await requestPickup(page);
     await page.click("[data-act=ctab][data-arg=pickups]");
     await school.getByTestId("q-p-lama").getByRole("button", { name: "Approve" }).click();
     const pass = phone.getByTestId("pass");
     await expect(pass).toContainText("11:00–12:00");
-    await expect(pass).toContainText("Valid from 11:00");
+    await expect(pass).toContainText("Starts 11:00");
     await expect(pass.locator("#qr svg")).toBeVisible();
   });
 
@@ -63,19 +64,19 @@ test.describe("E4 Pickups · PCK-REQUEST-01 / PCK-PASS-01", () => {
     await page.click("[data-act=ctab][data-arg=pickups]");
     await school.getByTestId("q-p-lama").getByRole("button", { name: "Approve" }).click();
     const seed = await phone.locator("#qr svg").getAttribute("data-seed");
-    await expect(phone.locator("#ring")).toContainText(/Refreshes in \d+s/);
+    await expect(phone.locator("#ring")).toContainText(/\d+s/);
     await page.clock.runFor(31_000);
     await expect(phone.locator("#qr svg")).not.toHaveAttribute("data-seed", seed);
   });
 
-  test("PCK-PASS-01 AC-H4 · a guardian who is not the collector sees 'Issued to Sara · Not used yet' and no QR", async ({ page }) => {
+  test("PCK-PASS-01 AC-H4 · a guardian who is not the collector sees 'Pass held by Sara · Not used' and no QR", async ({ page }) => {
     const { phone, school } = await open(page);
     await requestPickup(page, { collector: "sara" });
     await page.click("[data-act=ctab][data-arg=pickups]");
     await school.getByTestId("q-p-lama").getByRole("button", { name: "Approve" }).click();
     const pass = phone.getByTestId("pass");
-    await expect(pass).toContainText("Pass issued to Sara");
-    await expect(pass).toContainText("Not used yet");
+    await expect(pass).toContainText("Pass held by Sara");
+    await expect(pass).toContainText("Not used");
     await expect(pass.locator("#qr")).toHaveCount(0);
   });
 
@@ -86,6 +87,6 @@ test.describe("E4 Pickups · PCK-REQUEST-01 / PCK-PASS-01", () => {
     await school.getByTestId("q-p-lama").getByRole("button", { name: "Approve" }).click();
     await phone.getByRole("button", { name: "Cancel pickup" }).click();
     await expect(phone.getByTestId("pass")).toHaveCount(0);
-    await expect(phone.getByRole("heading", { name: "Who are you picking up early?" })).toBeVisible();
+    await expect(phone.getByRole("button", { name: "Send request" })).toBeVisible();
   });
 });

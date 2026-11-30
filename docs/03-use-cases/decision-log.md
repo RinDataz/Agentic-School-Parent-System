@@ -1153,9 +1153,12 @@ Smaller harmonisations made during the sense-check, without a separate decision:
 
 | ID | Decision | Why |
 |---|---|---|
-| DEC-92 | Retire design v1 and rebuild five main screens in an editorial direction inspired by Thmanyah | Client rejected v1. The new direction is calmer and more personal, and screens take priority over a full design system. |
-| DEC-93 | Parent copy is in everyday Saudi Arabic, addressed to the mother in the feminine; staff copy is Saudi and polite | Client: "use Saudi dialect". Formal MSA boilerplate (يرجى، نفيدكم) is banned by an automated test. |
+| DEC-92 | Retire design v1 and rebuild five main screens; screens take priority over a full design system | Client rejected v1. (The first v2 pass used an editorial, Thmanyah-inspired style; superseded by DEC-98.) |
+| DEC-93 | ~~Parent copy in everyday Saudi dialect~~ superseded by DEC-99 | Client found the result too informal. |
 | DEC-94 | IBM Plex Sans Arabic (OFL), self-hosted, in place of the Thmanyah typeface | Thmanyah's typeface licence forbids hosting and redistribution; no paid font API. |
 | DEC-95 | In Arabic, metadata separators use "•" instead of "·" | The middle dot reads like the Arabic-Indic zero (٠): "5/2 · Lama" looked like "5/20". |
 | DEC-96 | Build v2 in code first and redraw in Figma after the MCP limit resets | The Figma Starter plan's MCP call limit was reached; the client said to move on to the prototype and not wait. |
 | DEC-97 | Demo time fixed at Sun 29 Nov 2026 09:40 | Makes the deadlines in the stories (excuse window, meeting reply) line up in the prototype and in tests. |
+| DEC-98 | Calm visual style: light surfaces, one accent colour (`#0F6B5C`), small status pills, no hero blocks | Client: "simple and nice and easy for the eye to skim". |
+| DEC-99 | Neutral, concise copy: noun-phrase labels, no explanatory sentences, gender-neutral where possible | Client: too informal and too self-explanatory; it read as machine-written. |
+| DEC-100 | An automated test fails the build if any interface string is over 8 words (message bodies and the disclaimer excepted) | Keeps the copy from drifting back into explanations. |

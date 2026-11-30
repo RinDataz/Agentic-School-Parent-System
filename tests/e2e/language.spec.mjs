@@ -1,13 +1,13 @@
 import { test, expect } from "@playwright/test";
 import { open, sendExcuse } from "./helpers.mjs";
 
-test.describe("Bilingual · Arabic (Saudi dialect) and English", () => {
+test.describe("Bilingual · Arabic and English", () => {
   test("Arabic is the default, right-to-left, with Arabic-Indic digits", async ({ page }) => {
     const { phone } = await open(page, { lang: "ar" });
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
-    await expect(phone.getByRole("heading", { name: "عندك ٣ أشياء تحتاجك" })).toBeVisible();
-    await expect(phone.getByRole("button", { name: "ارفعي العذر" })).toBeVisible();
+    await expect(phone.getByRole("heading", { name: "بحاجة لإجراء" })).toBeVisible();
+    await expect(phone.getByRole("button", { name: "تقديم عذر" })).toBeVisible();
   });
 
   test("switching to English flips the layout to left-to-right and keeps the state", async ({ page }) => {
@@ -31,14 +31,20 @@ test.describe("Bilingual · Arabic (Saudi dialect) and English", () => {
     expect(diff).toEqual([]);
   });
 
-  test("Arabic parent copy avoids formal MSA boilerplate", async ({ page }) => {
+  test("labels stay short: no interface string over 8 words (message bodies and the disclaimer aside)", async ({ page }) => {
     await page.goto("/index.html");
-    const hits = await page.evaluate(() => {
-      const banned = ["يرجى", "الرجاء", "عزيزي ولي الأمر", "نفيدكم", "تم إرسال"];
-      const all = JSON.stringify(window.STR.ar);
-      return banned.filter((w) => all.includes(w));
+    const long = await page.evaluate(() => {
+      const out = [];
+      const walk = (o, p) => { for (const [k, v] of Object.entries(o)) {
+        if (["msgs", "disclaimer"].includes(k)) continue;
+        if (typeof v === "function") { const r = String(v.length > 1 ? v("x", "y") : v("x")); if (r.split(/\s+/).length > 8) out.push(`${p}${k}`); }
+        else if (typeof v === "string" && v.split(/\s+/).length > 8) out.push(`${p}${k}`);
+        else if (v && typeof v === "object" && !Array.isArray(v)) walk(v, `${p}${k}.`);
+      } };
+      walk(window.STR.ar, "ar."); walk(window.STR.en, "en.");
+      return out;
     });
-    expect(hits).toEqual([]);
+    expect(long).toEqual([]);
   });
 
   test("a decision made in another tab reaches the parent without a reload", async ({ page, context }) => {
@@ -48,7 +54,7 @@ test.describe("Bilingual · Arabic (Saudi dialect) and English", () => {
     await school.goto("/index.html");
     await school.click("[data-act=view][data-arg=school]");
     await school.getByTestId("q-x-lama").getByRole("button", { name: /Accept|قبول/ }).click();
-    await page.getByRole("button", { name: "Back to home" }).click();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
     await expect(page.getByTestId("child-lama")).toContainText("Excused");
   });
 });

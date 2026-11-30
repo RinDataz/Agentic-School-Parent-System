@@ -4,7 +4,7 @@
 (() => {
   "use strict";
   const STR = window.STR, SEED = window.SEED;
-  const KEY = "madrasati-proto-v2";
+  const KEY = "madrasati-proto-v3";
   const BASE = new Date(2026, 10, 29, 9, 40).getTime(); // demo "now": Sun 29 Nov 2026, 09:40
   const START = Date.now();
   const now = () => new Date(BASE + (Date.now() - START));
@@ -48,7 +48,7 @@
   function toast(text) {
     ui.toast = { text, id: Math.random() };
     const id = ui.toast.id;
-    setTimeout(() => { if (ui.toast && ui.toast.id === id) { ui.toast = null; render(); } }, 4200);
+    setTimeout(() => { if (ui.toast && ui.toast.id === id) { ui.toast = null; render(); } }, 2600);
   }
   function commit(fn) { fn(); save(); render(); }
 
@@ -64,31 +64,24 @@
 
   function home() {
     const items = inboxItems();
-    const hero = items.length
-      ? `<section class="hero" aria-labelledby="hero-t">
-           <span class="pill coral">${esc(t("todayTag"))}</span>
-           <h2 id="hero-t" class="h-xl" style="margin-top:12px">${esc(num(t("heroCount")(items.length)))}</h2>
-           <p class="meta">${esc(t("heroSub"))}</p>
-         </section>
-         <ul class="inbox" role="list" aria-label="${esc(num(t("heroCount")(items.length)))}" style="padding:0;list-style:none">
+    const todo = items.length
+      ? `<div class="sec-head"><h2 class="section-title" id="todo-t">${esc(t("todo"))}</h2><span class="count">${num(items.length)}</span></div>
+         <ul class="list inbox" aria-labelledby="todo-t">
            ${items.map((i) => `<li class="inbox-item">
-               <span class="who"><i aria-hidden="true"></i>${esc(i.child)}</span>
+               <div class="grow"><span class="who">${esc(i.child)}</span>
                <span class="title">${esc(i.title)}</span>
-               <span class="due">${esc(i.due || "")}</span>
-               <button class="btn ${i.act === "go" ? "yellow" : ""}" data-act="${i.act}" data-arg="${i.arg}">${esc(i.action)}</button>
+               ${i.due ? `<span class="due">${esc(i.due)}</span>` : ""}</div>
+               <button class="btn sm" data-act="${i.act}" data-arg="${i.arg}">${esc(i.action)}</button>
              </li>`).join("")}
          </ul>`
-      : `<section class="hero clear" data-testid="all-clear">
-           <div class="row"><span class="done-mark" style="width:44px;height:44px;font-size:22px;background:#fff;color:var(--green)" aria-hidden="true">${CHECK}</span>
-           <div><h2 class="h-xl">${esc(t("clearTitle"))}</h2><p class="meta">${esc(t("clearSub")(hm()))}</p></div></div>
-         </section>`;
+      : `<div class="clear" data-testid="all-clear"><span class="clear-ico" aria-hidden="true">${CHECK.replace(/30/g, "18")}</span>
+           <div><b>${esc(t("clearTitle"))}</b><span class="small">${esc(t("clearSub")(hm()))}</span></div></div>`;
 
     let pk = "";
     if (st.pickup && ["pending", "approved", "rejected"].includes(st.pickup.status)) {
       const c = t(st.pickup.child), tm = num(st.pickup.time);
-      const line = t("pickupCard")[st.pickup.status](c, tm);
-      pk = `<button class="card soft row between" style="width:100%;margin-top:12px;text-align:start" data-act="tab" data-arg="pickup">
-              <span class="h-md">${esc(line)}</span><span class="link">${esc(st.pickup.status === "approved" ? t("pickupCard").open : t("pickupCard").view)}</span></button>`;
+      pk = `<button class="row-link" data-act="tab" data-arg="pickup">
+              <span>${esc(t("pickupCard")[st.pickup.status](c, tm))}</span><span class="chev" aria-hidden="true">${st.lang === "ar" ? "‹" : "›"}</span></button>`;
     }
 
     const a = st.absence.status;
@@ -100,16 +93,16 @@
       <article class="child" data-testid="child-${key}">
         <div class="row between"><div><div class="name">${esc(t(key))}</div><p class="meta">${esc(school)}</p></div>
         <span class="pill ${pill[0]}">${esc(t("pill")[pill[1]])}</span></div>
-        <div class="stats">
-          <div><b>${esc(stats[0])}</b><span>${esc(t("stAttend"))}</span></div>
-          <div><b>${esc(stats[1])}</b><span>${esc(t("stGrade"))}</span></div>
-          <div><b>${esc(stats[2])}</b><span>${esc(t("stHw"))}</span></div>
-        </div>${note}
+        <dl class="stats">
+          <div><dt>${esc(t("stAttend"))}</dt><dd>${esc(stats[0])}</dd></div>
+          <div><dt>${esc(t("stGrade"))}</dt><dd>${esc(stats[1])}</dd></div>
+          <div><dt>${esc(t("stHw"))}</dt><dd>${esc(stats[2])}</dd></div>
+        </dl>${note}
       </article>`;
 
     return `
-      <header style="margin-top:6px"><h1 class="h-display">${esc(t("greeting"))}</h1><p class="meta">${esc(t("today"))}</p></header>
-      ${hero}${pk}
+      <header class="page-head"><h1 class="h-page">${esc(t("greeting"))}</h1><p class="meta">${esc(t("today"))}</p></header>
+      ${todo}${pk}
       <h2 class="section-title">${esc(t("kids"))}</h2>
       ${child("lama", t("lamaSchool"), t("lamaStats"), lamaPill, lamaNote)}
       ${child("faisal", t("faisalSchool"), t("faisalStats"), ["ok", "fine"], faisalNote)}`;
@@ -123,37 +116,32 @@
     const ex = ui.ex, other = ex.reason === "other", len = (ex.note || "").trim().length;
     const blocked = other && len < 20;
     return `${nav(t("excuseNav"))}
-      <h1 class="h-display">${esc(t("excuseQ"))}</h1>
+      <h1 class="h-page">${esc(t("excuseQ"))}</h1>
       <p class="meta">${esc(t("excuseMeta"))}</p>
       <span class="field-label" id="reason-l">${esc(t("reasonLabel"))}</span>
-      <div class="chips" role="radiogroup" aria-labelledby="reason-l" id="reason-group" tabindex="-1" style="margin-top:0">
+      <div class="chips" role="radiogroup" aria-labelledby="reason-l" id="reason-group" tabindex="-1">
         ${Object.entries(t("reasons")).map(([k, v]) => `<button class="chip" role="radio" aria-checked="${ex.reason === k}" data-act="ex-reason" data-arg="${k}">${esc(v)}</button>`).join("")}
       </div>
       ${ex.err === "reason" ? `<p class="error" role="alert">${esc(t("chooseReason"))}</p>` : ""}
       <label class="field-label" for="ex-note">${other ? esc(t("noteLabelOther")) : `${esc(t("noteLabel"))} <span>${esc(t("optional"))}</span>`}</label>
-      <textarea id="ex-note" rows="3" data-input="ex-note" placeholder="${esc(t("notePh"))}">${esc(ex.note || "")}</textarea>
-      <p class="hint" id="ex-min" ${blocked ? "" : "hidden"}>${esc(num(t("noteMin")(20 - len)))}</p>
+      <textarea id="ex-note" rows="3" data-input="ex-note">${esc(ex.note || "")}</textarea>
+      <p class="hint" id="ex-min" ${blocked ? "" : "hidden"}>${esc(num(t("noteMin")(20)))}</p>
       <input type="file" id="ex-file" class="sr-only" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-file="ex">
       ${ex.file
-        ? `<div class="attach has"><span class="ico" aria-hidden="true">📄</span><span class="grow"><b>${esc(ex.file.name)}</b><br><span class="small">${esc(num(kb(ex.file.size)))}</span></span><button class="link" data-act="ex-unfile">${esc(t("attachRemove"))}</button></div>`
-        : `<label class="attach" for="ex-file"><span class="ico" aria-hidden="true">📷</span><span><b class="h-md">${esc(t("attachTitle"))}</b><br><span class="small">${esc(t("attachSub"))}</span></span></label>`}
+        ? `<div class="attach has"><span class="grow"><b>${esc(ex.file.name)}</b> <span class="small">${esc(num(kb(ex.file.size)))}</span></span><button class="link" data-act="ex-unfile">${esc(t("attachRemove"))}</button></div>`
+        : `<label class="attach" for="ex-file"><span class="plus" aria-hidden="true">+</span><span class="grow"><b>${esc(t("attachTitle"))}</b> <span class="small">${esc(t("attachSub"))}</span></span></label>`}
       ${ex.fileErr ? `<p class="error" role="alert">${esc(t("fileError"))}</p>` : ""}
-      <p class="privacy"><span aria-hidden="true">🔒</span><span>${esc(t("privacy"))}</span></p>
-      <div class="footer-action">
-        <button class="btn block" id="ex-send" data-act="ex-send" ${blocked ? "disabled" : ""}>${esc(t("send"))}</button>
-        <p class="hint" style="text-align:center">${esc(t("sendHint"))}</p>
-      </div>`;
+      <div class="footer-action"><button class="btn block" id="ex-send" data-act="ex-send" ${blocked ? "disabled" : ""}>${esc(t("send"))}</button></div>`;
   }
 
   function excuseSent() {
-    return `<div style="padding-top:80px">
+    return `<div class="done">
       <div class="done-mark" aria-hidden="true">${CHECK}</div>
-      <h1 class="h-display" style="margin-top:22px">${esc(t("sentTitle"))}</h1>
-      <p class="meta" style="font-size:16px;margin-top:10px">${esc(t("sentSub"))}</p>
+      <h1 class="h-page">${esc(t("sentTitle"))}</h1>
       <div class="footer-action stack">
         <button class="btn block" data-act="go" data-arg="home">${esc(t("backHome"))}</button>
         ${st.view === "parent" ? `<button class="btn block quiet" data-act="view" data-arg="both">${esc(t("seeSchool"))}</button>` : ""}
-        <button class="btn block danger" data-act="ex-withdraw">${esc(t("withdraw"))}</button>
+        <button class="btn block text danger" data-act="ex-withdraw">${esc(t("withdraw"))}</button>
       </div></div>`;
   }
 
@@ -161,19 +149,18 @@
     const a = st.absence, k = a.status;
     const pill = { submitted: "wait", excused: "ok", rejected: "warn" }[k];
     return `${nav(t("excuseNav"))}
-      <span class="pill ${pill}">${esc(t("pill")[k])}</span>
-      <h1 class="h-display" style="margin-top:12px">${esc(t("statusTitle")[k])}</h1>
-      <p class="meta" style="font-size:16px">${esc(t("statusSub")[k])}</p>
-      ${k === "rejected" ? `<div class="hero"><p style="margin:0;font-size:17px">«${esc(a.rejectReason)}»</p><p class="meta">— ${esc(st.lang === "ar" ? "أ. لطيفة" : "Ms. Latifa")}</p></div>` : ""}
-      <div class="card" style="margin-top:16px">
-        <p class="small" style="margin:0">${esc(t("excuseMeta"))}</p>
-        <p class="h-md" style="margin:6px 0 0">${esc(t("reasons")[a.reason])}</p>
-        ${a.note ? `<p style="margin:6px 0 0">${esc(a.note)}</p>` : ""}
-        ${a.file ? `<span class="file-chip">📄 ${esc(a.file.name)}</span>` : ""}
-      </div>
+      <h1 class="h-page">${esc(t("excuseQ"))}</h1>
+      <p class="meta">${esc(t("excuseMeta"))}</p>
+      <dl class="kv card">
+        <div><dt>${esc(t("reasonLabel"))}</dt><dd>${esc(t("reasons")[a.reason])}</dd></div>
+        ${a.note ? `<div><dt>${esc(t("noteLabel"))}</dt><dd>${esc(a.note)}</dd></div>` : ""}
+        ${a.file ? `<div><dt>${esc(t("attachTitle"))}</dt><dd>${esc(a.file.name)}</dd></div>` : ""}
+        <div><dt>${esc(t("statusLabel"))}</dt><dd><span class="pill ${pill}">${esc(t("statusTitle")[k])}</span></dd></div>
+        ${k === "rejected" ? `<div><dt>${esc(t("rejectReasonLabel"))}</dt><dd>${esc(a.rejectReason)}</dd></div>` : ""}
+      </dl>
       <div class="footer-action stack">
         ${k === "rejected" ? `<button class="btn block" data-act="open-thread" data-arg="hessa">${esc(t("itemRejected").action)}</button>` : ""}
-        ${k === "submitted" ? `<button class="btn block danger" data-act="ex-withdraw">${esc(t("withdraw"))}</button>` : ""}
+        ${k === "submitted" ? `<button class="btn block text danger" data-act="ex-withdraw">${esc(t("withdraw"))}</button>` : ""}
       </div>`;
   }
 
@@ -185,65 +172,48 @@
     if (p && (p.status === "pending" || p.status === "approved")) return pickupStatus();
     const pk = ui.pk;
     pk.child = pk.child || "lama";
-    const g = pk.child === "lama" ? "f" : "m";
-    const radio = (group, k, label, sub) => `<button class="chip ${sub ? "tall" : ""}" role="radio" aria-checked="${pk[group] === k}" data-act="pk" data-arg="${group}:${k}">${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
+    const radio = (group, k, label, sub) => `<button class="chip" role="radio" aria-checked="${pk[group] === k}" data-act="pk" data-arg="${group}:${k}">${esc(label)}${sub ? ` <span class="chip-sub">${esc(sub)}</span>` : ""}</button>`;
+    const group = (id, label, inner, cls = "") => `<span class="field-label" id="${id}">${esc(label)}</span><div class="chips ${cls}" role="radiogroup" aria-labelledby="${id}">${inner}</div>`;
     const rejected = p && p.status === "rejected"
-      ? `<div class="card" style="background:var(--coral-soft);margin-bottom:18px"><p class="h-md" style="margin:0">${esc(t("rejectedTitle"))}</p><p style="margin:6px 0 0">«${esc(p.rejectReason)}»</p></div>` : "";
-    return `${rejected}
-      <h1 class="h-display" style="margin-top:6px">${esc(t("pickupQ"))}</h1>
-      <p class="meta">${esc(t("today"))}</p>
-      <div class="chips" role="radiogroup" aria-label="${esc(t("pickupQ"))}">${radio("child", "lama", t("lama"))}${radio("child", "faisal", t("faisal"))}</div>
-      <span class="field-label" id="pk-time">${esc(t("pickupTime"))}</span>
-      <div class="chips times" role="radiogroup" aria-labelledby="pk-time" style="margin-top:0">${TIMES.map((x) => radio("time", x, num(x))).join("")}</div>
-      <span class="field-label" id="pk-who">${esc(t("pickupWho")(g))}</span>
-      <div class="chips" role="radiogroup" aria-labelledby="pk-who" style="margin-top:0">${radio("collector", "me", t("me"), st.lang === "ar" ? "نورة" : "Noura")}${radio("collector", "sara", t("sara"), t("saraSub"))}</div>
-      <span class="field-label" id="pk-why">${esc(t("pickupReason"))}</span>
-      <div class="chips" role="radiogroup" aria-labelledby="pk-why" style="margin-top:0">${Object.entries(t("pReasons")).map(([k, v]) => radio("reason", k, v)).join("")}</div>
+      ? `<dl class="kv card warn-card"><div><dt>${esc(t("rejectedTitle"))}</dt><dd>${esc(p.rejectReason)}</dd></div></dl>` : "";
+    return `<header class="page-head"><h1 class="h-page">${esc(t("pickupQ"))}</h1><p class="meta">${esc(t("today"))}</p></header>
+      ${rejected}
+      ${group("pk-child", t("pickupChild"), radio("child", "lama", t("lama")) + radio("child", "faisal", t("faisal")))}
+      ${group("pk-time", t("pickupTime"), TIMES.map((x) => radio("time", x, num(x))).join(""), "times")}
+      ${group("pk-who", t("pickupWho"), radio("collector", "me", t("me")) + radio("collector", "sara", t("sara"), t("saraSub")))}
+      ${group("pk-why", t("pickupReason"), Object.entries(t("pReasons")).map(([k, v]) => radio("reason", k, v)).join(""))}
       ${pk.err ? `<p class="error" role="alert">${esc(t("pickupMissing"))}</p>` : ""}
-      <div class="footer-action">
-        <button class="btn block" data-act="pk-send">${esc(t("pickupSend"))}</button>
-        <p class="hint" style="text-align:center">${esc(t("pickupHint"))}</p>
-      </div>`;
+      <div class="footer-action"><button class="btn block" data-act="pk-send">${esc(t("pickupSend"))}</button></div>`;
   }
 
   function pickupStatus() {
     const p = st.pickup, c = t(p.child), start = p.time, end = fromMin(toMin(p.time) + 60);
     const win = `${num(start)}–${num(end)}`;
     const collector = p.collector === "me" ? (st.lang === "ar" ? "نورة" : "Noura") : t("sara");
+    const kv = `<dl class="kv">
+        <div><dt>${esc(t("passChild"))}</dt><dd>${esc(c)}</dd></div>
+        <div><dt>${esc(t("passWindow"))}</dt><dd>${esc(win)}</dd></div>
+        <div><dt>${esc(t("passCollector"))}</dt><dd>${esc(collector)}</dd></div>
+      </dl>`;
+    const cancel = `<div class="footer-action"><button class="btn block text danger" data-act="pk-cancel">${esc(t("cancelPickup"))}</button></div>`;
     if (p.status === "pending") {
-      return `<span class="pill wait">${esc(t("pendingPill"))}</span>
-        <h1 class="h-display" style="margin-top:12px">${esc(t("pendingTitle"))}</h1>
-        <p class="meta" style="font-size:16px">${esc(p.child === "faisal" ? t("pickupRouted")(st.lang === "ar" ? "متوسطة الفجر" : "Al-Fajr Intermediate") : t("pendingSub"))}</p>
-        <div class="card" style="margin-top:16px"><div class="pass-grid" style="border:0;margin:0;padding:0">
-          <div><span class="small">${esc(t("passChild"))}</span><br><b>${esc(c)}</b></div>
-          <div><span class="small">${esc(t("passWindow"))}</span><br><b>${esc(win)}</b></div>
-          <div><span class="small">${esc(t("passCollector"))}</span><br><b>${esc(collector)}</b></div>
-          <div><span class="small">${esc(t("pickupReason"))}</span><br><b>${esc(t("pReasons")[p.reason])}</b></div>
-        </div></div>
-        <div class="footer-action"><button class="btn block danger" data-act="pk-cancel">${esc(t("cancelPickup"))}</button></div>`;
+      return `<header class="page-head"><h1 class="h-page">${esc(t("pickupQ"))}</h1></header>
+        <section class="card"><div class="row between"><b>${esc(c)}</b><span class="pill wait">${esc(t("pendingTitle"))}</span></div>
+        ${p.child === "faisal" ? `<p class="small" style="margin:6px 0 0">${esc(t("pickupRouted")(t("routedSchool")))}</p>` : ""}
+        ${kv}</section>${cancel}`;
     }
     const nowMin = now().getHours() * 60 + now().getMinutes();
     const valid = nowMin >= toMin(start);
-    const grid = `<div class="pass-grid">
-        <div><span>${esc(t("passChild"))}</span><b>${esc(c)} · ${esc(num("5/2"))}</b></div>
-        <div><span>${esc(t("passCollector"))}</span><b>${esc(collector)}</b></div>
-        <div><span>${esc(t("passWindow"))}</span><b>${esc(win)}</b></div>
-        <div><span>${esc(t("passGate"))}</span><b>${esc(t("gateName"))}</b></div></div>`;
     if (p.collector === "sara") {
-      return `<section class="pass" data-testid="pass">
-          <span class="pill ok">${esc(t("decided").approved)}</span>
-          <h1 class="h-xl" style="margin-top:12px">${esc(t("passIssuedTo"))}</h1>
-          <p class="meta">${esc(t("passNotUsed"))}</p>${grid}</section>
-        <div class="footer-action"><button class="btn block danger" data-act="pk-cancel">${esc(t("cancelPickup"))}</button></div>`;
+      return `<header class="page-head"><h1 class="h-page">${esc(t("passTitle"))}</h1></header>
+        <section class="card" data-testid="pass"><div class="row between"><b>${esc(t("passIssuedTo"))}</b><span class="pill line">${esc(t("passNotUsed"))}</span></div>${kv}</section>${cancel}`;
     }
-    return `<section class="pass" data-testid="pass">
-        <div class="row between"><h1 class="h-lg">${esc(t("passTitle"))}</h1>
-        <span class="pill ${valid ? "ok" : "wait"}">${esc(valid ? t("passValid") : t("passFrom")(num(start)))}</span></div>
+    return `<header class="page-head"><h1 class="h-page">${esc(t("passTitle"))}</h1></header>
+      <section class="card pass" data-testid="pass">
+        <div class="row between"><b>${esc(c)} · ${esc(num("5/2"))}</b><span class="pill ${valid ? "ok" : "wait"}">${esc(valid ? t("passValid") : t("passFrom")(num(start)))}</span></div>
         <div class="qr-wrap" id="qr" role="img" aria-label="QR">${qr(slotSeed())}</div>
         <div class="ring" id="ring">${ring()}</div>
-        <p class="meta" style="text-align:center;margin-top:10px">${esc(t("passShow"))}</p>
-        ${grid}</section>
-      <div class="footer-action"><button class="btn block danger" data-act="pk-cancel">${esc(t("cancelPickup"))}</button></div>`;
+        ${kv}</section>${cancel}`;
   }
 
   // a rotating, single-use looking code. In production the code is signed server-side (REQ-012).
@@ -258,7 +228,7 @@
   }
   function ring() {
     const left = 30 - (Math.floor(Date.now() / 1000) % 30), C = 2 * Math.PI * 9;
-    return `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="#333" stroke-width="3"/><circle cx="11" cy="11" r="9" fill="none" stroke="#FFD43B" stroke-width="3" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - left / 30)}"/></svg><span>${esc(num(t("passRing")(left)))}</span>`;
+    return `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="#E5E7E4" stroke-width="3"/><circle cx="11" cy="11" r="9" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - left / 30)}"/></svg><span>${esc(num(t("passRing")(left)))}</span>`;
   }
   setInterval(() => {
     const q = document.getElementById("qr"), rg = document.getElementById("ring");
@@ -270,39 +240,38 @@
   function messages() {
     const rows = ["hessa", "maha", "fajr"].map((k) => {
       const th = t("threads")[k], unread = k === "hessa" && st.meeting.status === "open";
-      return `<button class="thread-row" data-act="open-thread" data-arg="${k}">
-          <span class="avatar ${k === "hessa" ? "ink" : ""}" aria-hidden="true">${esc(t("teacherName")[k])}</span>
-          <span class="grow"><span class="row between"><b class="h-md">${esc(th.title)}</b><span class="small">${esc(t("msgTimes")[k])}</span></span>
-          <span class="small" style="display:block">${esc(th.who)}</span>
-          <span style="display:block;font-size:14px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t("msgs")[k])}</span></span>
-          ${unread ? `<span class="unread-dot" aria-label="new"></span>` : ""}</button>`;
+      return `<li><button class="thread-row" data-act="open-thread" data-arg="${k}">
+          <span class="avatar" aria-hidden="true">${esc(t("teacherName")[k])}</span>
+          <span class="grow"><span class="row between"><b>${esc(th.title)}</b><span class="small">${esc(t("msgTimes")[k])}</span></span>
+          <span class="small" style="display:block">${esc(th.who)}</span></span>
+          ${unread ? `<span class="unread-dot" aria-label="new"></span>` : ""}</button></li>`;
     }).join("");
-    return `<h1 class="h-display" style="margin-top:6px">${esc(t("msgTitle"))}</h1><p class="meta">${esc(t("msgSub"))}</p>
-      <div style="margin-top:20px;border-radius:16px;overflow:hidden">${rows}</div>`;
+    return `<header class="page-head"><h1 class="h-page">${esc(t("msgTitle"))}</h1></header><ul class="list">${rows}</ul>`;
   }
 
   function meetingCard() {
     const m = st.meeting;
     if (m.status === "confirmed") {
-      return `<div class="card" data-testid="meeting-confirmed" style="background:var(--green-soft)"><p class="h-md row" style="margin:0;color:var(--green);gap:6px">${CHECK.replace(/30/g, "20")} ${esc(t("meetDone"))}</p>
-        <p style="margin:6px 0 0">${esc(t("meetDoneSub")(t("slots")[m.slot], t("modes")[m.mode]))}</p></div>`;
+      return `<div class="card" data-testid="meeting-confirmed"><div class="row between"><b>${esc(t("meetDone"))}</b><span class="pill ok">${CHECK.replace(/30/g, "12")}</span></div>
+        <p class="small" style="margin:4px 0 0">${esc(t("meetDoneSub")(t("slots")[m.slot], t("modes")[m.mode]))}</p></div>`;
     }
     if (m.status === "declined") {
-      return `<div class="card soft"><p class="h-md" style="margin:0">${esc(t("declined"))}</p><p class="small" style="margin:6px 0 0">«${esc(m.reason)}»</p></div>`;
+      return `<div class="card"><b>${esc(t("declined"))}</b><p class="small" style="margin:4px 0 0">${esc(m.reason)}</p></div>`;
     }
     const mt = ui.meet;
-    return `<section class="meeting" aria-labelledby="meet-t">
-      <h2 id="meet-t" class="h-lg">${esc(t("meetTitle"))}</h2><p class="meta">${esc(t("meetSub"))}</p>
-      <p class="field-label" style="margin-top:16px" id="slot-l">${esc(t("meetPick"))}</p>
-      <div role="radiogroup" aria-labelledby="slot-l">
-        ${t("slots").map((s, i) => `<button class="slot" role="radio" aria-checked="${mt.slot === i}" data-act="slot" data-arg="${i}"><span>${esc(s)}</span><span class="tick" aria-hidden="true">${mt.slot === i ? CHECK.replace(/30/g, "14") : ""}</span></button>`).join("")}
+    return `<section class="card meeting" aria-labelledby="meet-t">
+      <div class="row between"><b id="meet-t">${esc(t("meetTitle"))}</b><span class="small">${esc(t("meetSub"))}</span></div>
+      <span class="field-label" id="slot-l">${esc(t("meetPick"))}</span>
+      <div class="list slots" role="radiogroup" aria-labelledby="slot-l">
+        ${t("slots").map((s, i) => `<button class="slot" role="radio" aria-checked="${mt.slot === i}" data-act="slot" data-arg="${i}"><span>${esc(s)}</span><span class="tick" aria-hidden="true"></span></button>`).join("")}
       </div>
-      <p class="field-label" id="mode-l">${esc(t("meetMode"))}</p>
-      <div class="chips" role="radiogroup" aria-labelledby="mode-l" style="margin-top:0">
+      <span class="field-label" id="mode-l">${esc(t("meetMode"))}</span>
+      <div class="chips" role="radiogroup" aria-labelledby="mode-l">
         ${Object.entries(t("modes")).map(([k, v]) => `<button class="chip" role="radio" aria-checked="${mt.mode === k}" data-act="mode" data-arg="${k}">${esc(v)}</button>`).join("")}
       </div>
-      <button class="btn block" style="margin-top:18px" data-act="meet-confirm" ${mt.slot == null ? "disabled" : ""}>${esc(mt.slot == null ? t("meetPickFirst") : t("meetConfirm"))}</button>
-      <button class="btn block quiet" style="margin-top:8px" data-act="sheet" data-arg="decline">${esc(t("meetDecline"))}</button>
+      <div class="row" style="margin-top:16px;gap:8px">
+        <button class="btn grow" data-act="meet-confirm" ${mt.slot == null ? "disabled" : ""}>${esc(t("meetConfirm"))}</button>
+        <button class="btn quiet" data-act="sheet" data-arg="decline">${esc(t("meetDecline"))}</button></div>
     </section>`;
   }
 
@@ -310,36 +279,34 @@
     const k = st.thread || "hessa", th = t("threads")[k];
     const mine = st.myMsgs.filter((m) => m.thread === k).map((m) => `<div class="bubble me">${esc(m.text)}<span class="time">${esc(num(m.at))} · ${esc(t("delivered"))}</span></div>`).join("");
     return `${nav(th.title, "messages")}
-      <p class="meta" style="margin-top:-6px">${esc(th.who)}</p>
-      <p class="audience" style="margin-top:12px">${k === "maha" ? "🔒 " : "👥 "}${esc(th.audience)}</p>
+      <div class="row between thread-meta"><span class="small">${esc(th.who)}</span><span class="pill line">${esc(th.audience)}</span></div>
       <div class="msgs">
         <div class="bubble">${esc(t("msgs")[k])}<span class="time">${esc(t("msgTimes")[k])}</span></div>
         ${k === "hessa" ? meetingCard() : ""}
         ${mine}
       </div>
-      ${k === "hessa" ? `<p class="hint" style="margin-top:16px">${esc(t("hours"))}</p>` : ""}
       <div class="composer"><label class="sr-only" for="composer">${esc(t("composerPh"))}</label>
         <textarea id="composer" rows="1" data-input="composer" placeholder="${esc(t("composerPh"))}">${esc(ui.composer)}</textarea>
-        <button class="btn" data-act="msg-send" style="height:50px">${esc(t("sendMsg"))}</button></div>`;
+        <button class="btn" data-act="msg-send">${esc(t("sendMsg"))}</button></div>
+      ${k === "hessa" ? `<p class="hint">${esc(t("hours"))}</p>` : ""}`;
   }
 
   /* ---------- sheets ---------- */
   function sheet() {
     if (ui.sheet === "form") {
       return `<div class="sheet-backdrop" data-act="sheet-close"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" data-stop>
-        <div class="grab"></div><span class="pill line">${esc(t("faisal"))}</span>
-        <h2 id="sheet-t" class="h-xl" style="margin-top:10px">${esc(t("formTitle"))}</h2><p class="meta">${esc(t("formMeta"))}</p>
-        <p class="h-lg" style="margin-top:22px">${esc(t("formQ"))}</p>
-        <div class="stack" style="margin-top:12px"><button class="btn block" data-act="form" data-arg="yes">${esc(t("formYes"))}</button>
-        <button class="btn block ghost" data-act="form" data-arg="no">${esc(t("formNo"))}</button></div></div></div>`;
+        <div class="grab"></div>
+        <h2 id="sheet-t" class="h-sheet">${esc(t("formTitle"))}</h2><p class="meta">${esc(t("formMeta"))}</p>
+        <p class="field-label">${esc(t("formQ"))}</p>
+        <div class="row" style="gap:8px"><button class="btn grow" data-act="form" data-arg="yes">${esc(t("formYes"))}</button>
+        <button class="btn quiet grow" data-act="form" data-arg="no">${esc(t("formNo"))}</button></div></div></div>`;
     }
     if (ui.sheet === "decline") {
       return `<div class="sheet-backdrop" data-act="sheet-close"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" data-stop>
-        <div class="grab"></div><h2 id="sheet-t" class="h-xl">${esc(t("declineTitle"))}</h2>
-        <label class="sr-only" for="decline">${esc(t("declineTitle"))}</label>
-        <textarea id="decline" rows="4" style="margin-top:14px" data-input="decline" placeholder="${esc(t("declinePh"))}">${esc(ui.decline)}</textarea>
+        <div class="grab"></div><label id="sheet-t" class="h-sheet" for="decline">${esc(t("declineTitle"))}</label>
+        <textarea id="decline" rows="3" style="margin-top:12px" data-input="decline">${esc(ui.decline)}</textarea>
         ${ui.declineErr ? `<p class="error" role="alert">${esc(t("declineReq"))}</p>` : ""}
-        <button class="btn block" style="margin-top:16px" data-act="decline-send">${esc(t("declineSend"))}</button></div></div>`;
+        <button class="btn block" style="margin-top:14px" data-act="decline-send">${esc(t("declineSend"))}</button></div></div>`;
     }
     return "";
   }
@@ -373,17 +340,17 @@
   function pickupQueue() {
     const q = [];
     const p = st.pickup;
-    if (p && p.child === "lama" && p.status === "pending") q.push({ id: "p-lama", name: L(SEED.people.lama), cls: SEED.people.lama.cls, time: p.time, reason: t("pReasons")[p.reason], collector: p.collector === "me" ? t("mother") : `${t("sara")} (${st.lang === "ar" ? "مفوّضة" : "caregiver"})`, by: t("mother"), at: num(p.at), isNew: true });
+    if (p && p.child === "lama" && p.status === "pending") q.push({ id: "p-lama", name: L(SEED.people.lama), cls: SEED.people.lama.cls, time: p.time, reason: t("pReasons")[p.reason], collector: p.collector === "me" ? t("mother") : `${t("sara")} (${t("caregiver")})`, by: t("mother"), at: num(p.at), isNew: true });
     for (const x of SEED.pickups) if (!st.decisions[x.id]) q.push({ id: x.id, name: L(SEED.people[x.who]), cls: SEED.people[x.who].cls, time: x.time, reason: t("pReasons")[x.reason], collector: L(x.collector), by: L(x.by), at: L(x.at) });
     return q;
   }
 
-  function rejectBox(id, ph) {
+  function rejectBox(id) {
     if (ui.reject !== id) return "";
-    return `<div class="reject-box"><label class="field-label" style="margin-top:0" for="rj-${id}">${esc(t("rejectLabel"))} <span>${esc(t("rejectWho"))}</span></label>
-      <textarea id="rj-${id}" rows="2" data-input="reject" placeholder="${esc(ph)}">${esc(ui.rejectText)}</textarea>
+    return `<div class="reject-box"><label class="field-label" for="rj-${id}">${esc(t("rejectLabel"))}</label>
+      <textarea id="rj-${id}" rows="2" data-input="reject">${esc(ui.rejectText)}</textarea>
       ${ui.rejectErr ? `<p class="error" role="alert">${esc(t("reasonReq"))}</p>` : ""}
-      <div class="row"><button class="btn quiet" data-act="c-undo">${esc(t("undo"))}</button><button class="btn" data-act="c-reject-confirm" data-arg="${id}">${esc(t("confirmReject"))}</button></div></div>`;
+      <div class="row end"><button class="btn quiet sm" data-act="c-undo">${esc(t("undo"))}</button><button class="btn sm danger-fill" data-act="c-reject-confirm" data-arg="${id}">${esc(t("confirmReject"))}</button></div></div>`;
   }
 
   function consoleView() {
@@ -391,41 +358,42 @@
     const late = ex.filter((x) => x.late).length;
     const tab = st.ctab;
     const tabBtn = (k, n) => `<button data-act="ctab" data-arg="${k}" ${tab === k ? 'aria-current="page"' : ""}><span>${esc(t("cTabs")[k])}</span>${n == null ? "" : `<span class="count ${n ? "" : "zero"}">${num(n)}</span>`}</button>`;
+    const tags = (x) => `${x.isNew ? `<span class="pill accent">${esc(t("newTag"))}</span>` : ""}${x.late ? `<span class="pill warn">${esc(t("lateTag"))}</span>` : ""}`;
+    const empty = (txt) => `<div class="empty">${esc(txt)}</div>`;
 
     let list = "";
     if (tab === "excuses") {
-      list = ex.length ? ex.map((x) => `<article class="q-item ${x.isNew ? "new" : ""}" data-testid="q-${x.id}">
-          <div><div class="row" style="gap:8px;flex-wrap:wrap"><b class="h-md">${esc(x.name)} · ${esc(num(x.cls))}</b>
-            ${x.isNew ? `<span class="pill coral">${esc(t("newTag"))}</span>` : ""}${x.late ? `<span class="pill warn">${esc(t("lateTag"))}</span>` : ""}</div>
-            <div class="facts"><span>${esc(t("absence")(x.date, x.periods))}</span><span>${esc(t("sentBy")(x.by, x.at))}</span></div>
-            <div class="row" style="margin-top:10px;gap:8px"><span class="pill ink">${esc(x.reason)}</span></div>
-            ${x.note ? `<p class="quote">«${esc(x.note)}»</p>` : ""}
-            ${x.file ? `<span class="file-chip">🔒 📄 ${esc(x.file)} · <span style="font-weight:400">${esc(t("onlyYou"))}</span></span>` : `<p class="small" style="margin:10px 0 0">${esc(t("noFile"))}</p>`}
+      list = ex.length ? `<div class="q-list">${ex.map((x) => `<article class="q-item ${x.isNew ? "new" : ""}" data-testid="q-${x.id}">
+          <div class="grow">
+            <div class="row wrap"><b>${esc(x.name)}</b><span class="small">${esc(num(x.cls))}</span>${tags(x)}</div>
+            <div class="facts"><span>${esc(x.date)} · ${esc(x.periods)}</span><span>${esc(x.reason)}</span><span>${esc(t("sentBy")(x.by, x.at))}</span></div>
+            ${x.note ? `<p class="q-note">${esc(x.note)}</p>` : ""}
+            ${x.file ? `<span class="file-chip">${esc(x.file)}</span>` : ""}
           </div>
-          <div class="actions"><button class="btn" data-act="c-accept" data-arg="${x.id}">${esc(t("accept"))}</button><button class="btn ghost" data-act="c-reject" data-arg="${x.id}">${esc(t("reject"))}</button></div>
-          ${rejectBox(x.id, t("rejectPh"))}
-        </article>`).join("") : `<div class="card"><p class="h-md" style="margin:0">${esc(t("allDone"))}</p></div>`;
+          <div class="actions"><button class="btn sm" data-act="c-accept" data-arg="${x.id}">${esc(t("accept"))}</button><button class="btn sm quiet" data-act="c-reject" data-arg="${x.id}">${esc(t("reject"))}</button></div>
+          ${rejectBox(x.id)}
+        </article>`).join("")}</div>` : empty(t("allDone"));
     } else if (tab === "pickups") {
-      list = pk.length ? pk.map((x) => `<article class="q-item ${x.isNew ? "new" : ""}" data-testid="q-${x.id}">
-          <div><div class="row" style="gap:8px"><b class="h-md">${esc(x.name)} · ${esc(num(x.cls))}</b>${x.isNew ? `<span class="pill coral">${esc(t("newTag"))}</span>` : ""}</div>
-            <div class="row" style="margin-top:10px;gap:8px"><span class="pill ink">${esc(num(x.time))}</span><span class="pill line">${esc(x.reason)}</span></div>
-            <div class="facts"><span>${esc(t("collector")(x.collector))}</span><span>${esc(t("reqBy")(x.by, x.at))}</span></div></div>
-          <div class="actions"><button class="btn" data-act="c-approve" data-arg="${x.id}">${esc(t("approve"))}</button><button class="btn ghost" data-act="c-reject" data-arg="${x.id}">${esc(t("reject"))}</button></div>
-          ${rejectBox(x.id, t("rejectPhPickup"))}
-        </article>`).join("") : `<div class="card"><p class="h-md" style="margin:0">${esc(t("allDone"))}</p></div>`;
+      list = pk.length ? `<div class="q-list">${pk.map((x) => `<article class="q-item ${x.isNew ? "new" : ""}" data-testid="q-${x.id}">
+          <div class="grow">
+            <div class="row wrap"><b>${esc(x.name)}</b><span class="small">${esc(num(x.cls))}</span>${tags(x)}</div>
+            <div class="facts"><span><b>${esc(num(x.time))}</b></span><span>${esc(x.reason)}</span><span>${esc(t("collector")(x.collector))}</span><span>${esc(t("reqBy")(x.by, x.at))}</span></div>
+          </div>
+          <div class="actions"><button class="btn sm" data-act="c-approve" data-arg="${x.id}">${esc(t("approve"))}</button><button class="btn sm quiet" data-act="c-reject" data-arg="${x.id}">${esc(t("reject"))}</button></div>
+          ${rejectBox(x.id)}
+        </article>`).join("")}</div>` : empty(t("allDone"));
     } else {
-      list = st.log.length ? `<div class="card">${st.log.slice().reverse().map((d) => `<div class="done-row"><span><b>${esc(L(SEED.people[d.who]))}</b> · ${esc(t("kind")[d.kind])}</span><span>${esc(t("decided")[d.status])} · ${esc(num(d.at))}</span></div>`).join("")}</div>`
-        : `<div class="card"><p class="small" style="margin:0">${esc(t("noDecisions"))}</p></div>`;
+      list = st.log.length ? `<div class="q-list">${st.log.slice().reverse().map((d) => `<div class="done-row"><span><b>${esc(L(SEED.people[d.who]))}</b> · ${esc(t("kind")[d.kind])}</span><span class="pill ${d.status === "rejected" ? "warn" : "ok"}">${esc(t("decided")[d.status])}</span><span class="small">${esc(num(d.at))}</span></div>`).join("")}</div>`
+        : empty(t("noDecisions"));
     }
 
     return `<div class="console" data-testid="console">
-      <aside class="side"><div class="who"><b>${esc(st.lang === "ar" ? "أ. لطيفة" : "Ms. Latifa")}</b><span>${esc(t("cRole"))}</span></div>
-        ${tabBtn("excuses", ex.length)}${tabBtn("pickups", pk.length)}${tabBtn("done", null)}
-        <p class="foot">🔒 ${esc(t("cFoot"))}</p></aside>
-      <section class="main"><h1 class="h-display">${esc(t("cHello"))}</h1><p class="meta">${esc(t("cSub"))}</p>
-        <div class="kpis"><div class="kpi"><b>${num(ex.length)}</b><span>${esc(t("kExc"))}</span></div>
-          <div class="kpi"><b>${num(pk.length)}</b><span>${esc(t("kPick"))}</span></div>
-          <div class="kpi ${late ? "hot" : ""}"><b>${num(late)}</b><span>${esc(t("kLate"))}</span></div></div>
+      <aside class="side"><div class="who"><b>${esc(t("cName"))}</b><span>${esc(t("cRole"))}</span></div>
+        ${tabBtn("excuses", ex.length)}${tabBtn("pickups", pk.length)}${tabBtn("done", null)}</aside>
+      <section class="main"><h1 class="h-page">${esc(t("cHello"))}</h1><p class="meta">${esc(t("cSub"))}</p>
+        <div class="kpis"><div class="kpi"><span>${esc(t("kExc"))}</span><b>${num(ex.length)}</b></div>
+          <div class="kpi"><span>${esc(t("kPick"))}</span><b>${num(pk.length)}</b></div>
+          <div class="kpi ${late ? "hot" : ""}"><span>${esc(t("kLate"))}</span><b>${num(late)}</b></div></div>
         ${list}</section></div>`;
   }
 
@@ -442,7 +410,7 @@
     let html = `
       <header class="shell-bar"><div class="brand"><b>${esc(t("brand"))}</b><span>${esc(t("brandSub"))}</span></div>
         <div class="seg" role="group" aria-label="view">${seg("parent", t("viewParent"))}${seg("school", t("viewSchool"))}${seg("both", t("viewBoth"))}</div>
-        <button class="btn yellow" data-act="lang" lang="${st.lang === "ar" ? "en" : "ar"}" style="padding:8px 14px">${esc(t("langName"))}</button>
+        <button class="btn sm lang" data-act="lang" lang="${st.lang === "ar" ? "en" : "ar"}">${esc(t("langName"))}</button>
         <button class="shell-link" data-act="reset">${esc(t("reset"))}</button></header>
       <div class="stage" data-view="${st.view}">
         <div id="parent-wrap"><p class="stage-label">${esc(t("labelParent"))}</p>${parent()}</div>
@@ -551,7 +519,7 @@
       const other = ui.ex.reason === "other", len = el.value.trim().length, blocked = other && len < 20;
       const btn = document.getElementById("ex-send"), hint = document.getElementById("ex-min");
       if (btn) btn.disabled = blocked;
-      if (hint) { hint.hidden = !blocked; hint.textContent = num(t("noteMin")(20 - len)); }
+      if (hint) { hint.hidden = !blocked; hint.textContent = num(t("noteMin")(20)); }
     }
     if (k === "composer") ui.composer = el.value;
     if (k === "decline") ui.decline = el.value;

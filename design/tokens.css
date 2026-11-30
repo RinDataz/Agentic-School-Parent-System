@@ -1,9 +1,11 @@
 /* Madrasati redesign v2 tokens. The prototype defines the same variables in app/styles.css. */
 :root {
-  --paper: #F4F0E8; --card: #FFFFFF; --soft: #EAE5DA;
-  --ink: #121212; --muted: #6B675F; --line: #E0DACE; --black: #0E0E0E;
-  --coral: #FF5A36; --coral-soft: #FFE3DA; --yellow: #FFD43B;
-  --green: #0B8A5F; --green-soft: #DCF2E7; --amber: #8A6100; --amber-soft: #FFF1C7;
-  --r-lg: 22px; --r-md: 16px; --r-sm: 12px;
+  --bg: #F5F6F4; --card: #FFFFFF; --line: #E6E8E4;
+  --ink: #1B1F1D; --muted: #6A716D;
+  --accent: #0F6B5C; --accent-soft: #E5F1EE;
+  --ok: #157347; --ok-soft: #E6F3EB;
+  --wait: #8A5A00; --wait-soft: #FBF1DC;
+  --warn: #B42318; --warn-soft: #FCE9E7;
+  --r: 14px;
   --font: "IBM Plex Sans Arabic", system-ui, sans-serif;
 }

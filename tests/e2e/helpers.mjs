@@ -12,7 +12,7 @@ export async function open(page, { lang = "en", view = "both" } = {}) {
 }
 
 export async function sendExcuse(page, { reason = "medical", note = "Dentist appointment at 9 am", file = true } = {}) {
-  await page.getByTestId("parent-app").getByRole("button", { name: "Send excuse" }).click();
+  await page.getByTestId("parent-app").getByRole("button", { name: "Submit excuse" }).click();
   await page.click(`[data-act=ex-reason][data-arg=${reason}]`);
   if (note) await page.fill("#ex-note", note);
   if (file) await page.setInputFiles("#ex-file", { name: "medical-report.jpg", mimeType: "image/jpeg", buffer: Buffer.alloc(300_000) });

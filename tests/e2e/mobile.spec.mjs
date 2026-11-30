@@ -9,8 +9,8 @@ test("Phone · the parent app fills the screen and the main flow works with touc
   await expect(page.getByTestId("console")).toBeHidden();
   const box = await phone.boundingBox();
   expect(box.width).toBeGreaterThan(370);
-  await page.getByRole("button", { name: "ارفعي العذر" }).tap();
+  await page.getByRole("button", { name: "تقديم عذر" }).tap();
   await page.locator("[data-act=ex-reason][data-arg=sick]").tap();
   await page.locator("#ex-send").tap();
-  await expect(page.getByRole("heading", { name: "وصل العذر" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "تم إرسال العذر" })).toBeVisible();
 });
