@@ -64,6 +64,10 @@
     {
       "title": "04 · Design Specification",
       "source": "docs/04-design/design-spec.md"
+    },
+    {
+      "title": "05 · Prototype",
+      "source": "docs/05-prototype/README.md"
     }
   ]
 }

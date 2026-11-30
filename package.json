@@ -1,0 +1,12 @@
+{
+  "name": "madrasati-redesign-prototype",
+  "private": true,
+  "description": "Clickable prototype and end-to-end tests for the Madrasati redesign concept",
+  "scripts": {
+    "serve": "python3 -m http.server 4173 --directory app",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

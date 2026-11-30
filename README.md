@@ -21,9 +21,9 @@ Vulnerable students can even lose government support because a paper form carrie
 | 1 Discovery | `discovery-analyst` | Web research, Google Drive | [Discovery brief](docs/01-discovery/discovery-brief.md) | ✅ |
 | 2 Requirements | `requirements-engineer` | Google Drive, Jira | [48 requirements](docs/02-requirements/requirements.md), [independently reviewed](docs/02-requirements/gate2-review.md) | ✅ |
 | 3 Use cases & stories | `use-case-writer` ×3, story writers ×3, `review-board` | Confluence, Jira | [11 use cases, 70 scenarios](docs/03-use-cases/README.md), [35 user stories, 343 acceptance criteria](docs/03-use-cases/user-stories/README.md), [66 logged decisions](docs/03-use-cases/decision-log.md) | ✅ |
-| 4 Design | `ux-designer` | Figma | [Identity, design system, 10 screens](docs/04-design/design-spec.md) · [tokens](design/tokens.css) | ⏳ |
-| 5 Prototype | `prototype-engineer` | Figma, GitHub | Working app | |
-| 6 Testing | `qa-engineer` | Playwright, GitHub Actions, Jira | Tests + results | |
+| 4 Design | `ux-designer`, `review-board` | Figma, code | [v2: five main screens, Saudi-dialect Arabic](docs/04-design/design-spec.md) ([v1 retired](docs/04-design/design-spec-v1-retired.md)) | 🔁 |
+| 5 Prototype | `prototype-engineer` | GitHub Pages | [Live bilingual prototype](https://rindataz.github.io/Agentic-School-Parent-System/) · [demo script](docs/05-prototype/README.md) | ⏳ |
+| 6 Testing | `qa-engineer` | Playwright, GitHub Actions | [32 browser tests mapped to story ACs](tests/e2e) | ⏳ |
 
 Every artifact carries traceable IDs, so you can follow any line of code back to an interview:
 finding `F-04` → requirement `REQ-022` → use case → Figma frame → code → test.
@@ -35,6 +35,7 @@ Gate decisions are recorded in the [gate log](docs/gates.md). Between gates, a s
 | Quality gate | Every PR and push | Validates requirements (unique IDs, "shall" wording, evidence traceability, Must share at or below 60%) and checks that every requirement has a use case and an acceptance scenario |
 | Sync requirements to Jira | Requirements change on `main` | Upserts one epic per capability and one story per requirement, matched by label (no duplicates) |
 | Publish docs to Confluence | Any `docs/` change on `main` | Mirrors every project document into the Confluence space, and skips unchanged pages using a content hash |
+| Prototype | Changes to `app/` or `tests/` | Runs the Playwright suite on desktop and phone, writes a story → AC → result table to the run summary, then deploys `app/` to GitHub Pages |
 
 ## Repo map
 ```
@@ -44,6 +45,6 @@ agents/      agent definitions for each stage
 skills/      reusable skills the agents load
 scripts/     automation (document rendering, traceability)
 design/      design tokens exported from Figma (CSS + JSON)
-app/         the prototype (from stage 5)
-tests/       automated tests (from stage 6)
+app/         the bilingual prototype (vanilla HTML/CSS/JS, GitHub Pages)
+tests/e2e/   Playwright tests named by story and acceptance criterion
 ```

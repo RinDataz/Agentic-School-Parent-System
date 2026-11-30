@@ -1148,3 +1148,14 @@ Smaller harmonisations made during the sense-check, without a separate decision:
 - Every data gap now carries a working assumption so the prototype can be built against mocks.
 - Dates and weekdays in all scenarios were checked against the 2026–27 calendar (e.g. Wed 25 Nov, Thu 3 Dec, Tue 8 Dec); no errors found. Due-date arithmetic in OVR-DISP-01 AC-H2 and MSG-ESC-01 AC-H1 was rechecked and is correct.
 - gate3-decisions.md now points to this log.
+
+## Design v2 (2026-11-30)
+
+| ID | Decision | Why |
+|---|---|---|
+| DEC-92 | Retire design v1 and rebuild five main screens in an editorial direction inspired by Thmanyah | Client rejected v1. The new direction is calmer and more personal, and screens take priority over a full design system. |
+| DEC-93 | Parent copy is in everyday Saudi Arabic, addressed to the mother in the feminine; staff copy is Saudi and polite | Client: "use Saudi dialect". Formal MSA boilerplate (يرجى، نفيدكم) is banned by an automated test. |
+| DEC-94 | IBM Plex Sans Arabic (OFL), self-hosted, in place of the Thmanyah typeface | Thmanyah's typeface licence forbids hosting and redistribution; no paid font API. |
+| DEC-95 | In Arabic, metadata separators use "•" instead of "·" | The middle dot reads like the Arabic-Indic zero (٠): "5/2 · Lama" looked like "5/20". |
+| DEC-96 | Build v2 in code first and redraw in Figma after the MCP limit resets | The Figma Starter plan's MCP call limit was reached; the client said to move on to the prototype and not wait. |
+| DEC-97 | Demo time fixed at Sun 29 Nov 2026 09:40 | Makes the deadlines in the stories (excuse window, meeting reply) line up in the prototype and in tests. |
