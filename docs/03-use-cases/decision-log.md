@@ -1162,3 +1162,4 @@ Smaller harmonisations made during the sense-check, without a separate decision:
 | DEC-98 | Calm visual style: light surfaces, one accent colour (`#0F6B5C`), small status pills, no hero blocks | Client: "simple and nice and easy for the eye to skim". |
 | DEC-99 | Neutral, concise copy: noun-phrase labels, no explanatory sentences, gender-neutral where possible | Client: too informal and too self-explanatory; it read as machine-written. |
 | DEC-100 | An automated test fails the build if any interface string is over 8 words (message bodies and the disclaimer excepted) | Keeps the copy from drifting back into explanations. |
+| DEC-101 | Late arrivals are excused through the same flow as absences (REQ-006, REQ-008, ABS-EXCUSE-01 AC-H5) | Parent interviews: excusing lateness from home matters as much as excusing absences. |

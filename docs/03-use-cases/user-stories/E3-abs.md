@@ -83,6 +83,7 @@ Parent / guardian
 - AC-H2: After Noura sends the excuse, it appears in Ms. Latifa's "Excuses" queue with reason, note and attachment, and does not appear in Ms. Nouf's decision queue. (REQ-008)
 - AC-H3: An excuse for Faisal's absence is routed to the wakeel of Al-Fajr Intermediate School for Boys; Al-Yasmeen staff never see it.
 - AC-H4: Until a decision is made, the submitting guardian can tap "Withdraw excuse" and confirm; the absence returns to "Unexcused" for both guardians, the excuse leaves Ms. Latifa's queue, the withdrawal is logged, and a new excuse can be sent while the window is open. (REQ-008)
+- AC-H5: A late arrival is excused through the same flow: Faisal arrived at 7:35, Noura taps "Submit excuse" on the home item, chooses "Transport delay" and sends; Faisal's card shows "Excuse in review". (REQ-006, REQ-008)
 - AC-U1: Tapping "Send excuse" without a reason moves focus to "Reason" and shows "Choose a reason"; with "Other", the note needs at least 20 characters and "Send excuse" stays disabled until it is met; a screen reader announces each error and nothing is sent.
 - AC-U2: Picking a 9 MB video shows "Attach a PDF, JPG or PNG up to 5 MB"; the file is not attached and the reason and note already entered are kept.
 - AC-U3: When the phone is offline, tapping "Send excuse" saves a draft on the device, shows "Waiting for connection · will send automatically" and keeps the status "Unexcused"; when the connection returns the excuse is sent, recorded with the actual send time and the status becomes "Excuse submitted". (REQ-008)

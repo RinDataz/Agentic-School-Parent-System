@@ -4,7 +4,7 @@
 (() => {
   "use strict";
   const STR = window.STR, SEED = window.SEED;
-  const KEY = "madrasati-proto-v3";
+  const KEY = "madrasati-proto-v4";
   const BASE = new Date(2026, 10, 29, 9, 40).getTime(); // demo "now": Sun 29 Nov 2026, 09:40
   const START = Date.now();
   const now = () => new Date(BASE + (Date.now() - START));
@@ -15,6 +15,8 @@
     view: window.innerWidth >= 1100 ? "both" : "parent",
     route: "home", thread: null,
     absence: { status: "unexcused" }, // unexcused | submitted | excused | rejected
+    late: { status: "unexcused" }, // Faisal arrived late today
+    exKind: "absence",
     form: { status: "pending" },
     meeting: { status: "open" }, // open | confirmed | declined
     pickup: null,
@@ -56,7 +58,8 @@
   function inboxItems() {
     const items = [];
     if (st.meeting.status === "open") items.push({ child: t("lama"), ...t("itemMeeting"), act: "open-thread", arg: "hessa" });
-    if (st.absence.status === "unexcused") items.push({ child: t("lama"), ...t("itemExcuse"), act: "go", arg: "excuse" });
+    if (st.absence.status === "unexcused") items.push({ child: t("lama"), ...t("itemExcuse"), act: "excuse", arg: "absence" });
+    if (st.late.status === "unexcused") items.push({ child: t("faisal"), ...t("itemLate"), act: "excuse", arg: "late" });
     if (st.absence.status === "rejected") items.push({ child: t("lama"), title: t("itemRejected").title, due: st.absence.rejectReason, action: t("itemRejected").action, act: "open-thread", arg: "hessa" });
     if (st.form.status === "pending") items.push({ child: t("faisal"), ...t("itemForm"), act: "sheet", arg: "form" });
     return items;
@@ -87,7 +90,10 @@
     const a = st.absence.status;
     const lamaPill = { unexcused: ["warn", "absent"], submitted: ["wait", "submitted"], excused: ["ok", "excused"], rejected: ["warn", "rejected"] }[a];
     const lamaNote = a !== "unexcused" && st.absence.sentAt ? `<p class="note">${esc(t("noteExcuse")(num(st.absence.sentAt)))}</p>` : "";
-    const faisalNote = st.form.status === "done" ? `<p class="note">${esc(t("noteForm")(num(st.form.at)))}</p>` : "";
+    const l = st.late.status;
+    const faisalPill = { unexcused: ["wait", "late"], submitted: ["wait", "submitted"], excused: ["ok", "excused"], rejected: ["warn", "rejected"] }[l];
+    const faisalNote = [l !== "unexcused" && st.late.sentAt ? t("noteExcuse")(num(st.late.sentAt)) : "", st.form.status === "done" ? t("noteForm")(num(st.form.at)) : ""]
+      .filter(Boolean).map((n) => `<p class="note">${esc(n)}</p>`).join("");
 
     const child = (key, school, stats, pill, note) => `
       <article class="child" data-testid="child-${key}">
@@ -105,22 +111,26 @@
       ${todo}${pk}
       <h2 class="section-title">${esc(t("kids"))}</h2>
       ${child("lama", t("lamaSchool"), t("lamaStats"), lamaPill, lamaNote)}
-      ${child("faisal", t("faisalSchool"), t("faisalStats"), ["ok", "fine"], faisalNote)}`;
+      ${child("faisal", t("faisalSchool"), t("faisalStats"), faisalPill, faisalNote)}`;
   }
 
   /* ---------- parent: excuse ---------- */
   const nav = (title, back = "home") => `<nav class="nav"><button data-act="go" data-arg="${back}">${st.lang === "ar" ? "→" : "←"} ${esc(t("back"))}</button><span class="title">${esc(title)}</span><span style="width:60px"></span></nav>`;
 
+  const exRec = () => st[st.exKind] || st.absence;
+  const exText = (k) => st.exKind === "late" ? t("late")[k] : t(k);
+  const exReasons = () => st.exKind === "late" ? t("lateReasons") : t("reasons");
+
   function excuse() {
-    if (st.absence.status !== "unexcused") return excuseStatus();
+    if (exRec().status !== "unexcused") return excuseStatus();
     const ex = ui.ex, other = ex.reason === "other", len = (ex.note || "").trim().length;
     const blocked = other && len < 20;
     return `${nav(t("excuseNav"))}
-      <h1 class="h-page">${esc(t("excuseQ"))}</h1>
-      <p class="meta">${esc(t("excuseMeta"))}</p>
+      <h1 class="h-page">${esc(exText("excuseQ"))}</h1>
+      <p class="meta">${esc(exText("excuseMeta"))}</p>
       <span class="field-label" id="reason-l">${esc(t("reasonLabel"))}</span>
       <div class="chips" role="radiogroup" aria-labelledby="reason-l" id="reason-group" tabindex="-1">
-        ${Object.entries(t("reasons")).map(([k, v]) => `<button class="chip" role="radio" aria-checked="${ex.reason === k}" data-act="ex-reason" data-arg="${k}">${esc(v)}</button>`).join("")}
+        ${Object.entries(exReasons()).map(([k, v]) => `<button class="chip" role="radio" aria-checked="${ex.reason === k}" data-act="ex-reason" data-arg="${k}">${esc(v)}</button>`).join("")}
       </div>
       ${ex.err === "reason" ? `<p class="error" role="alert">${esc(t("chooseReason"))}</p>` : ""}
       <label class="field-label" for="ex-note">${other ? esc(t("noteLabelOther")) : `${esc(t("noteLabel"))} <span>${esc(t("optional"))}</span>`}</label>
@@ -146,13 +156,13 @@
   }
 
   function excuseStatus() {
-    const a = st.absence, k = a.status;
+    const a = exRec(), k = a.status;
     const pill = { submitted: "wait", excused: "ok", rejected: "warn" }[k];
     return `${nav(t("excuseNav"))}
-      <h1 class="h-page">${esc(t("excuseQ"))}</h1>
-      <p class="meta">${esc(t("excuseMeta"))}</p>
+      <h1 class="h-page">${esc(exText("excuseQ"))}</h1>
+      <p class="meta">${esc(exText("excuseMeta"))}</p>
       <dl class="kv card">
-        <div><dt>${esc(t("reasonLabel"))}</dt><dd>${esc(t("reasons")[a.reason])}</dd></div>
+        <div><dt>${esc(t("reasonLabel"))}</dt><dd>${esc(exReasons()[a.reason])}</dd></div>
         ${a.note ? `<div><dt>${esc(t("noteLabel"))}</dt><dd>${esc(a.note)}</dd></div>` : ""}
         ${a.file ? `<div><dt>${esc(t("attachTitle"))}</dt><dd>${esc(a.file.name)}</dd></div>` : ""}
         <div><dt>${esc(t("statusLabel"))}</dt><dd><span class="pill ${pill}">${esc(t("statusTitle")[k])}</span></dd></div>
@@ -450,10 +460,11 @@
       case "ex-send": {
         if (!ui.ex.reason) { ui.ex.err = "reason"; ui.focus = "reason-group"; render(); break; }
         if (ui.ex.reason === "other" && (ui.ex.note || "").trim().length < 20) break;
-        commit(() => { st.absence = { status: "submitted", reason: ui.ex.reason, note: (ui.ex.note || "").trim(), file: ui.ex.file || null, sentAt: raw() }; ui.ex = {}; go("excuse-sent"); });
+        commit(() => { st[st.exKind] = { status: "submitted", reason: ui.ex.reason, note: (ui.ex.note || "").trim(), file: ui.ex.file || null, sentAt: raw() }; ui.ex = {}; go("excuse-sent"); });
         break;
       }
-      case "ex-withdraw": commit(() => { st.absence = { status: "unexcused" }; go("home"); toast(t("withdrawn")); }); break;
+      case "ex-withdraw": commit(() => { st[st.exKind] = { status: "unexcused" }; go("home"); toast(t("withdrawn")); }); break;
+      case "excuse": commit(() => { if (st.exKind !== arg) ui.ex = {}; st.exKind = arg; go("excuse"); }); break;
 
       case "pk": { const i = arg.indexOf(":"), g = arg.slice(0, i), v = arg.slice(i + 1); ui.pk[g] = v; ui.pk.err = false; render(); break; }
       case "pk-send": {

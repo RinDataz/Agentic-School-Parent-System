@@ -74,6 +74,10 @@
           "text": "Until a decision is made, the submitting guardian can tap \"Withdraw excuse\" and confirm; the absence returns to \"Unexcused\" for both guardians, the excuse leaves Ms. Latifa's queue, the withdrawal is logged, and a new excuse can be sent while the window is open. (REQ-008)"
         },
         {
+          "id": "AC-H5",
+          "text": "A late arrival is excused through the same flow: Faisal arrived at 7:35, Noura taps \"Submit excuse\" on the home item, chooses \"Transport delay\" and sends; Faisal's card shows \"Excuse in review\". (REQ-006, REQ-008)"
+        },
+        {
           "id": "AC-U1",
           "text": "Tapping \"Send excuse\" without a reason moves focus to \"Reason\" and shows \"Choose a reason\"; with \"Other\", the note needs at least 20 characters and \"Send excuse\" stays disabled until it is met; a screen reader announces each error and nothing is sent."
         },

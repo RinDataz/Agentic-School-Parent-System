@@ -21,7 +21,7 @@
 | # | Screen | Stories | Acceptance criteria tested |
 |---|---|---|---|
 | 1 | **Parent home**: "Needs action" list sorted by deadline, children | OVR-HOME-01 | AC-H1 to AC-H5 |
-| 2 | **Submit excuse**: reason, notes, attachment, status, withdraw | ABS-EXCUSE-01 | AC-H1, AC-H2, AC-H4, AC-U1, AC-U2 |
+| 2 | **Submit excuse** for an absence or a late arrival: reason, notes, attachment, status, withdraw | ABS-EXCUSE-01 | AC-H1, AC-H2, AC-H4, AC-H5, AC-U1, AC-U2 |
 | 3 | **Early pickup and pass**: request, in review, pass with a rotating code, pass held by another collector, cancel | PCK-REQUEST-01, PCK-PASS-01 | AC-H1, AC-H2, AC-H4, AC-H5, AC-U1 |
 | 4 | **Messages and meeting**: threads marked shared or private, reply, meeting slots, decline with reason | MSG-THREAD-01, MSG-MEET-01 | AC-H1, AC-H3, AC-H4, AC-U1 |
 | 5 | **School console, wakeela queue**: excuses and pickups, accept or approve, reject with a required reason, completed list | ABS-REVIEW-01, PCK-REQUEST-01 | AC-H1 to AC-H3, AC-H5, AC-U1 |

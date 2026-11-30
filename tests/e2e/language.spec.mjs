@@ -7,12 +7,12 @@ test.describe("Bilingual · Arabic and English", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     await expect(phone.getByRole("heading", { name: "بحاجة لإجراء" })).toBeVisible();
-    await expect(phone.getByRole("button", { name: "تقديم عذر" })).toBeVisible();
+    await expect(phone.getByRole("button", { name: "تقديم عذر" })).toHaveCount(2);
   });
 
   test("switching to English flips the layout to left-to-right and keeps the state", async ({ page }) => {
     await open(page, { lang: "ar" });
-    await page.click("[data-act=go][data-arg=excuse]");
+    await page.click("[data-act=excuse][data-arg=absence]");
     await page.click("[data-act=ex-reason][data-arg=medical]");
     await page.click("#ex-send");
     await page.click("[data-act=lang]");

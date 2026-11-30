@@ -18,7 +18,7 @@ test.describe("E3 Absences & excuses · ABS-EXCUSE-01 / ABS-REVIEW-01", () => {
 
   test("ABS-EXCUSE-01 AC-U1 · sending without a reason shows 'Reason is required' and moves focus; 'Other' needs 20 characters", async ({ page }) => {
     const { phone } = await open(page);
-    await phone.getByRole("button", { name: "Submit excuse" }).click();
+    await page.click("[data-act=excuse][data-arg=absence]");
     await page.click("#ex-send");
     await expect(phone.getByRole("alert")).toHaveText("Reason is required");
     await expect(page.locator("#reason-group")).toBeFocused();
@@ -33,7 +33,7 @@ test.describe("E3 Absences & excuses · ABS-EXCUSE-01 / ABS-REVIEW-01", () => {
 
   test("ABS-EXCUSE-01 AC-U2 · a 9 MB video is refused and the reason and note are kept", async ({ page }) => {
     const { phone } = await open(page);
-    await phone.getByRole("button", { name: "Submit excuse" }).click();
+    await page.click("[data-act=excuse][data-arg=absence]");
     await page.click("[data-act=ex-reason][data-arg=sick]");
     await page.fill("#ex-note", "Fever since last night");
     await page.setInputFiles("#ex-file", { name: "clip.mp4", mimeType: "video/mp4", buffer: Buffer.alloc(9 * 1024 * 1024) });
@@ -43,6 +43,19 @@ test.describe("E3 Absences & excuses · ABS-EXCUSE-01 / ABS-REVIEW-01", () => {
     await expect(phone.getByText("clip.mp4")).toHaveCount(0);
   });
 
+  test("ABS-EXCUSE-01 AC-H5 · a late arrival is excused through the same flow, with lateness reasons", async ({ page }) => {
+    const { phone } = await open(page);
+    await expect(phone.getByTestId("child-faisal")).toContainText("Late today");
+    await page.click("[data-act=excuse][data-arg=late]");
+    await expect(phone.getByRole("heading", { name: "Reason for Faisal's late arrival" })).toBeVisible();
+    await expect(phone.getByText("Sunday 29 November · arrived 7:35")).toBeVisible();
+    await phone.getByRole("radio", { name: "Transport delay" }).click();
+    await page.click("#ex-send");
+    await phone.getByRole("button", { name: "Home", exact: true }).click();
+    await expect(phone.getByTestId("child-faisal")).toContainText("Excuse in review");
+    await expect(phone.getByTestId("child-lama")).toContainText("Absent today");
+  });
+
   test("ABS-EXCUSE-01 AC-H4 · withdrawing returns the absence to unexcused and removes it from the queue", async ({ page }) => {
     const { phone, school } = await open(page);
     await sendExcuse(page);
@@ -50,7 +63,7 @@ test.describe("E3 Absences & excuses · ABS-EXCUSE-01 / ABS-REVIEW-01", () => {
     await phone.getByRole("button", { name: "Withdraw excuse" }).click();
     await expect(school.getByTestId("q-x-lama")).toHaveCount(0);
     await expect(phone.getByTestId("child-lama")).toContainText("Absent today");
-    await expect(phone.getByRole("button", { name: "Submit excuse" })).toBeVisible();
+    await expect(phone.locator("[data-act=excuse][data-arg=absence]")).toBeVisible();
   });
 
   test("ABS-REVIEW-01 AC-H2 · accepting sets the absence to Excused and tells the guardian", async ({ page }) => {

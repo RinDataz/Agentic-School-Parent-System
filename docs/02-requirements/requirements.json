@@ -106,8 +106,8 @@
       "source": [
         "F-02"
       ],
-      "statement": "The system shall list each absence with its date, its periods, and its excuse status (unexcused, excuse submitted, excused, rejected).",
-      "acceptance": "The absence list shows a status badge for each absence."
+      "statement": "The system shall list each absence and late arrival with its date, its periods or arrival time, and its excuse status (unexcused, excuse submitted, excused, rejected).",
+      "acceptance": "The attendance list shows a status badge for each absence and late arrival."
     },
     {
       "id": "REQ-007",
@@ -132,8 +132,8 @@
       "source": [
         "F-02"
       ],
-      "statement": "The system shall let a parent submit an excuse for an absence, with a reason category, a note and an optional attachment (e.g. a medical report).",
-      "acceptance": "After submission, the absence status changes to 'Excuse submitted' and the school sees the excuse in its queue."
+      "statement": "The system shall let a parent submit an excuse for an absence or a late arrival, with a reason category, a note and an optional attachment (e.g. a medical report).",
+      "acceptance": "After submission, the absence or late-arrival status changes to 'Excuse submitted' and the school sees the excuse in its queue."
     },
     {
       "id": "REQ-009",

@@ -23,7 +23,7 @@ Vulnerable students can even lose government support because a paper form carrie
 | 3 Use cases & stories | `use-case-writer` ×3, story writers ×3, `review-board` | Confluence, Jira | [11 use cases, 70 scenarios](docs/03-use-cases/README.md), [35 user stories, 343 acceptance criteria](docs/03-use-cases/user-stories/README.md), [66 logged decisions](docs/03-use-cases/decision-log.md) | ✅ |
 | 4 Design | `ux-designer`, `review-board` | Figma (v1), code (v2) | [v2: five main screens](docs/04-design/design-spec.md) ([v1 retired](docs/04-design/design-spec-v1-retired.md)) | 🔁 |
 | 5 Prototype | `prototype-engineer` | GitHub Pages | [Live bilingual prototype](https://rindataz.github.io/Agentic-School-Parent-System/) · [demo script](docs/05-prototype/README.md) | ⏳ |
-| 6 Testing | `qa-engineer` | Playwright, GitHub Actions | [31 browser tests mapped to story ACs](tests/e2e) | ⏳ |
+| 6 Testing | `qa-engineer` | Playwright, GitHub Actions | [32 browser tests mapped to story ACs](tests/e2e) | ⏳ |
 
 Every artifact carries traceable IDs, so you can follow any line of code back to an interview:
 finding `F-04` → requirement `REQ-022` → use case → Figma frame → code → test.
